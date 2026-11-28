@@ -1832,6 +1832,9 @@
 
         <!-- Dynamic Tool Card Preview -->
         <div class="tool-display-card" id="toolDisplay">
+          <div id="toolPhotoContainer" style="display: none; margin-bottom: 20px; border-radius: 12px; overflow: hidden; background: #0A0D12; border: 1px solid var(--tps-border); max-height: 220px; text-align: center;">
+            <img id="toolPhotoImg" src="" alt="Cabeçote Modular" style="max-height: 220px; width: 100%; object-fit: contain; padding: 12px;" />
+          </div>
           <span class="tool-tag" id="toolTag">Modular Head #01</span>
           <h3 id="toolTitle">Electric Oscillating Tool (EOT)</h3>
           <p id="toolDesc">
@@ -2403,6 +2406,17 @@
       document.querySelectorAll('.tool-select-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
 
+      const card = document.getElementById('toolDisplay');
+      if (card) {
+        card.style.opacity = '0.75';
+        card.style.transform = 'translateY(3px)';
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, 30);
+      }
+
       const source = (window.activeToolsData && window.activeToolsData.length > 0) ? window.activeToolsData : toolsData;
       const data = source[index];
       renderSelectedToolData(data);
@@ -2416,6 +2430,18 @@
       if (titleEl) titleEl.textContent = data.title;
       const descEl = document.getElementById('toolDesc');
       if (descEl) descEl.textContent = data.desc;
+
+      const photoBox = document.getElementById('toolPhotoContainer');
+      const photoImg = document.getElementById('toolPhotoImg');
+      if (photoBox && photoImg) {
+        if (data.imageUrl && data.imageUrl.trim()) {
+          photoImg.src = data.imageUrl;
+          photoImg.alt = data.title || 'Modular Tool';
+          photoBox.style.display = 'block';
+        } else {
+          photoBox.style.display = 'none';
+        }
+      }
 
       const matContainer = document.getElementById('toolMaterials');
       if (matContainer) {

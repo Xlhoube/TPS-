@@ -667,19 +667,31 @@
       border: 1px solid var(--tps-border);
       border-radius: 16px;
       width: 100%;
-      max-width: 620px;
-      max-height: 90vh;
+      max-width: 640px;
+      max-height: calc(100vh - 40px);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      position: relative;
+      margin: auto;
+    }
+    .modal-box > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
     .modal-header {
-      padding: 20px 24px;
+      padding: 18px 24px;
       border-bottom: 1px solid var(--tps-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
+      background: #14171B;
+      z-index: 2;
     }
     .modal-header h3 { font-size: 17px; font-weight: 700; color: #fff; }
     .modal-close {
@@ -687,15 +699,37 @@
       font-size: 20px;
       padding: 4px;
       line-height: 1;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      transition: color 0.15s;
     }
     .modal-close:hover { color: #fff; }
 
     .modal-body {
       padding: 24px;
       overflow-y: auto;
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+    .modal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .modal-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+    }
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.45);
     }
     .form-grid-2 {
       display: grid;
@@ -742,6 +776,9 @@
       justify-content: flex-end;
       gap: 12px;
       background: #0F1114;
+      flex-shrink: 0;
+      z-index: 2;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
     }
 
     .btn-secondary {
@@ -1233,6 +1270,9 @@
 
         <!-- TAB 3: TOOLS -->
         <div class="tab-view" id="tab-tools">
+          <!-- Hidden Input for Quick Photo Upload on Tool Cards -->
+          <input type="file" id="toolCardUploadInput" accept="image/*" style="display: none;" onchange="handleToolCardPhotoFileSelected(event)" />
+
           <div class="controls-bar">
             <div>
               <p style="color: var(--tps-text-muted); font-size: 13.5px;">
@@ -2116,6 +2156,20 @@
         document.getElementById('adminApp').style.display = 'none';
       }
 
+      // Close modals on outside backdrop click or Escape key
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            backdrop.classList.remove('open');
+          }
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+        }
+      });
+
       // Listen for data updates across tabs
       window.addEventListener('tps_data_updated', () => {
         renderAllViews();
@@ -2452,15 +2506,38 @@
           <span style="display: inline-block; padding: 2px 7px; border-radius: 4px; background: rgba(255,255,255,0.06); font-size: 11px; color: #D1D5DB; margin: 2px;">${escapeHtml(mat)}</span>
         `).join('');
 
+        const photoHtml = t.imageUrl ? `
+          <div class="card-photo-wrapper">
+            <img src="${escapeHtml(t.imageUrl)}" alt="${escapeHtml(t.title)}" onerror="this.closest('.card-photo-wrapper').style.display='none'" />
+            <div class="card-photo-overlay">
+              <button type="button" class="card-photo-btn" onclick="event.stopPropagation(); triggerToolCardPhotoUpload('${t.id}')" title="Trocar Foto">
+                📷 Trocar Foto
+              </button>
+              <button type="button" class="card-photo-btn danger" onclick="event.stopPropagation(); handleRemoveToolCardPhoto('${t.id}')" title="Remover Foto">
+                ✕
+              </button>
+            </div>
+          </div>
+        ` : `
+          <div class="card-photo-empty" onclick="event.stopPropagation(); triggerToolCardPhotoUpload('${t.id}')" title="Adicionar Foto">
+            <div style="width: 34px; height: 34px; border-radius: 50%; background: rgba(37,99,235,0.15); color: #3B82F6; display: flex; align-items: center; justify-content: center; font-size: 15px;">
+              📷
+            </div>
+            <strong style="font-size: 12px; color: #E5E7EB;">+ Adicionar Foto</strong>
+            <small style="font-size: 10.5px; color: var(--tps-text-muted);">Clique para carregar do computador</small>
+          </div>
+        `;
+
         card.innerHTML = `
-          <div class="item-card-header">
+          ${photoHtml}
+          <div class="item-card-header" style="cursor: pointer;" onclick="editTool('${t.id}')" title="Clique para editar">
             <div>
               <h3>${escapeHtml(t.title)}</h3>
               <small style="color: #9CA3AF; font-size: 11.5px;">${escapeHtml(t.tag || '')}</small>
             </div>
             <span class="tag" style="background: #2563EB;">${escapeHtml(t.badge || 'TOOL')}</span>
           </div>
-          <div class="item-card-body">
+          <div class="item-card-body" style="cursor: pointer;" onclick="editTool('${t.id}')" title="Clique para editar">
             <p>${escapeHtml(t.desc)}</p>
             <div>
               <small style="color: #6B7280; font-size: 10.5px; display: block; margin-bottom: 4px;">Materiais Típicos:</small>
@@ -3030,6 +3107,46 @@ Website: https://tps-tech.com`
       }
     }
 
+    // Quick Photo Upload on Tool Cards
+    let activeCardToolId = null;
+    function triggerToolCardPhotoUpload(toolId) {
+      activeCardToolId = toolId;
+      const input = document.getElementById('toolCardUploadInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function handleToolCardPhotoFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !activeCardToolId) return;
+      try {
+        const dataUrl = await processImageFile(file, 1280, 960, 0.82);
+        const data = getTpsData();
+        const t = data.tools.find(x => x.id === activeCardToolId);
+        if (t) {
+          t.imageUrl = dataUrl;
+          saveTool(t);
+          showToast(`Foto do cabeçote ${t.title} atualizada com sucesso!`, "success");
+          renderAllViews();
+        }
+      } catch (err) {
+        showToast("Erro ao processar imagem para o catálogo.", "error");
+      }
+    }
+
+    function handleRemoveToolCardPhoto(toolId) {
+      const data = getTpsData();
+      const t = data.tools.find(x => x.id === toolId);
+      if (t) {
+        t.imageUrl = '';
+        saveTool(t);
+        showToast("Foto removida com sucesso.", "success");
+        renderAllViews();
+      }
+    }
+
     // Tool Photo Management in Modal
     function updateToolImagePreview(url) {
       const box = document.getElementById('toolImagePreviewBox');
@@ -3151,7 +3268,10 @@ Website: https://tps-tech.com`
       document.getElementById('machSpec4').value = 'High-Res CCD Camera';
 
       document.getElementById('machineModalTitle').textContent = 'Cadastrar Novo Equipamento';
-      document.getElementById('machineModal').classList.add('open');
+      const machModal = document.getElementById('machineModal');
+      machModal.classList.add('open');
+      const machBody = machModal.querySelector('.modal-body');
+      if (machBody) machBody.scrollTop = 0;
     }
 
     function editMachine(id) {
@@ -3204,7 +3324,10 @@ Website: https://tps-tech.com`
       document.getElementById('machSpec4').value = specs[3]?.value || '';
 
       document.getElementById('machineModalTitle').textContent = `Editar ${m.model}`;
-      document.getElementById('machineModal').classList.add('open');
+      const machEditModal = document.getElementById('machineModal');
+      machEditModal.classList.add('open');
+      const machEditBody = machEditModal.querySelector('.modal-body');
+      if (machEditBody) machEditBody.scrollTop = 0;
     }
 
     function closeMachineModal() {
@@ -3279,7 +3402,10 @@ Website: https://tps-tech.com`
       updateToolImagePreview('');
 
       document.getElementById('toolModalTitle').textContent = 'Novo Cabeçote Modular';
-      document.getElementById('toolModal').classList.add('open');
+      const tlModal = document.getElementById('toolModal');
+      tlModal.classList.add('open');
+      const tlBody = tlModal.querySelector('.modal-body');
+      if (tlBody) tlBody.scrollTop = 0;
     }
 
     function editTool(id) {
@@ -3302,7 +3428,10 @@ Website: https://tps-tech.com`
       updateToolImagePreview(t.imageUrl || '');
 
       document.getElementById('toolModalTitle').textContent = `Editar ${t.title}`;
-      document.getElementById('toolModal').classList.add('open');
+      const tlEditModal = document.getElementById('toolModal');
+      tlEditModal.classList.add('open');
+      const tlEditBody = tlEditModal.querySelector('.modal-body');
+      if (tlEditBody) tlEditBody.scrollTop = 0;
     }
 
     function closeToolModal() {

@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.5.3
+- **Versão:** v0.5.4
 - **Data de Início:** 2026-11-28
 
 ---
@@ -65,6 +65,12 @@
   - Atualização dos cartões estáticos e dinâmicos em `index.html` com imagens `img.thumb-bg-img`, camada gradiente `thumb-screen-overlay` e efeito de ampliação suave ao passar o rato (*hover*).
   - Atualização do ecrã de vídeo do Hero (`.video-viewport`) com a miniatura do sistema de corte TPS-2516 por trás do raio laser de simulação.
   - Adição de miniaturas visuais na listagem de gestão de vídeos do painel de administração (`admin.html`).
+- `[2026-11-28]`: Resolução de bloqueio estático nos modais de edição e cartões de ferramentas (v0.5.4):
+  - Correção da hierarquia flexbox nos formulários dos modais (`.modal-box > form` com `flex: 1; min-height: 0; overflow: hidden;`), permitindo que o corpo do modal (`.modal-body`) ative a barra de rolagem vertical suave (`overflow-y: auto`) em vez de cortar os campos inferiores.
+  - Fixação permanente do cabeçalho (`.modal-header`) no topo e do rodapé com ações (`.modal-footer` com botões "Salvar" e "Cancelar") na base do ecrã, garantindo que nunca fiquem fora da vista.
+  - Adição de fecho automático de modais ao clicar no fundo escuro (*backdrop*) ou pressionar a tecla `Escape`.
+  - Implementação de upload rápido de fotos diretamente nos cartões de cabeçotes (`renderToolsCards`), espelhando a funcionalidade existente para as máquinas.
+  - Adição de pré-visualização de fotos e resposta visual suave ao alternar ferramentas no catálogo interativo da página principal (`index.html`).
 
 ---
 
