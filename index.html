@@ -48,15 +48,6 @@
       text-align: center;
     }
     .top-bar strong { color: #fff; margin-right: 6px; }
-    .badge-live {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #10B981;
-      margin-right: 6px;
-      box-shadow: 0 0 8px #10B981;
-    }
 
     /* Navigation */
     header {
@@ -255,19 +246,6 @@
       font-weight: 600;
       letter-spacing: 0.05em;
       margin-bottom: 24px;
-    }
-    .badge-tech-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--tps-red);
-      box-shadow: 0 0 10px var(--tps-red);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.3); }
-      100% { opacity: 1; transform: scale(1); }
     }
 
     .hero-title {
@@ -1470,7 +1448,6 @@
   <div class="top-bar">
     <div class="container" style="display: flex; align-items: center; justify-content: space-between; font-size: 12px;">
       <div>
-        <span class="badge-live"></span>
         <strong id="liveTopBrand">Hangzhou TPS Technology Co., Ltd.</strong>
         <span id="liveTopBarMsg" data-i18n="top_bar_msg">Global Leader in Digital Flatbed Cutters & Automated Channel Letter Benders</span>
       </div>
@@ -1529,7 +1506,6 @@
       <!-- Left Column -->
       <div>
         <div class="badge-tech">
-          <span class="badge-tech-pulse"></span>
           <span data-i18n="hero_badge">Next-Gen Industrial Cutting Automation</span>
         </div>
         <h1 class="hero-title">
@@ -1621,7 +1597,6 @@
   <!-- Global Partner Marquee Ticker -->
   <div class="partner-ticker-wrap">
     <div class="partner-ticker-title">
-      <span class="badge-live"></span>
       <span data-i18n="ticker_title">TRUSTED BY GLOBAL INDUSTRY LEADERS & DISTRIBUTORS</span>
     </div>
     <div class="partner-ticker-marquee">
@@ -3066,7 +3041,6 @@
 
   <!-- Floating Admin Panel Quick Access Button -->
   <a href="admin.html" style="position: fixed; bottom: 24px; left: 24px; z-index: 99999; background: #0E1014; border: 2px solid #E11938; color: #ffffff; padding: 12px 20px; border-radius: 999px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 30px rgba(225, 25, 56, 0.5); backdrop-filter: blur(8px); transition: all 0.25s ease;" onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 12px 35px rgba(225, 25, 56, 0.75)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 10px 30px rgba(225, 25, 56, 0.5)';">
-    <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10B981; box-shadow: 0 0 10px #10B981;"></span>
     <span>🔐 Acessar Painel Admin</span>
   </a>
 </body>

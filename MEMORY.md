@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.5.1
+- **Versão:** v0.5.2
 - **Data de Início:** 2026-11-28
 
 ---
@@ -52,6 +52,13 @@
   - Remoção do botão secundário de demonstração "Watch 4K Machine Demo" da secção Hero da página principal (`index.html`), mantendo a reprodução interativa direta no ecrã de simulação à direita.
   - Remoção do botão de teste de desenvolvimento "+ Simulate Lead" / "Simular Lead" da barra superior (`topbar`) do painel administrativo (`admin.html`).
   - Atualização dos rótulos de slots de vídeo para "Showcase de Produção" em `data.js` e `admin-i18n.js`.
+- `[2026-11-28]`: Remoção completa de pontos indicadores circulares (verdes, vermelhos ou de qualquer outra cor) em todo o website e painel:
+  - Remoção do ponto verde luminoso (`.badge-live`) no letreiro de parceiros globais ("TRUSTED BY GLOBAL INDUSTRY LEADERS & DISTRIBUTORS").
+  - Remoção do ponto verde luminoso (`.badge-live`) na barra de anúncios superior (`top-bar`).
+  - Remoção do ponto pulsante vermelho (`.badge-tech-pulse`) no crachá do Hero ("Next-Gen Industrial Cutting Automation").
+  - Remoção do ponto verde luminoso no botão flutuante de acesso rápido ao painel de administração (`🔐 Acessar Painel Admin`).
+  - Remoção do ponto verde luminoso (`.live-dot`) no indicador "Online & Sincronizado" da barra superior do painel administrativo.
+  - Remoção de todos os carateres e marcadores circulares `●` das tabelas de leads, cartões de máquinas e cartões de ferramentas.
 
 ---
 
