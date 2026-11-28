@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.3.0
+- **Versão:** v0.4.0
 - **Data de Início:** 2026-11-28
 
 ---
@@ -34,6 +34,12 @@
   - Resolução transparente no leitor HTML5 (`<video controls autoplay>`) tanto no painel de administração como na página pública (`index.html`).
   - Atualização do dicionário bilíngue `admin-i18n.js` com todos os termos e expressões de gestão de vídeo local.
   - Correção da imagem do logótipo da TPS no painel de administração (`admin.html`), substituindo base64 por ficheiro direto de alta definição.
+- `[2026-11-28]`: Implementação de gestão multi-utilizador e controlo de palavras-passe no painel de administração:
+  - Criação de novos utilizadores com validação de unicidade de login e requisito mínimo de 4 caracteres na palavra-passe.
+  - Tabela interativa de utilizadores nas Configurações com indicação de papel (Super Admin / Gestor), data de criação e crachá de sessão ativa.
+  - Modal dedicado para alteração de palavras-passe de utilizadores específicos e campo de alteração rápida da sessão atual.
+  - Salvaguardas de integridade: impossibilidade de remover o único administrador do sistema ou o utilizador com sessão iniciada.
+  - Tradução integral (EN / 中文) de todos os elementos e mensagens associados em `admin-i18n.js`.
 
 ---
 
@@ -42,6 +48,7 @@
   - Servidor de testes local ativo em `http://localhost:8080`.
   - Catálogo de máquinas e cabeçotes modulares com suporte a fotos (upload local ou link web).
   - Carregamento de vídeos demonstrativos locais do computador (.mp4, .webm, .mov) via IndexedDB e links web.
+  - Gestão de utilizadores administrativos (criação, listagem, remoção e alteração de palavras-passe).
   - Painel de administração com suporte bilíngue EN / 中文.
   - Gestão de vídeos com vínculo direto aos pontos da página.
   - CRM de leads e cotações com exportação CSV.

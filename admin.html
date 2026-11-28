@@ -975,12 +975,12 @@
       
       <form onsubmit="handleLoginSubmit(event)" class="login-inputs">
         <div class="form-group">
-          <label>Usuário</label>
+          <label>Utilizador</label>
           <input type="text" id="loginUser" required placeholder="Ex: admin" value="admin" />
         </div>
         <div class="form-group">
           <label>Senha de Acesso</label>
-          <input type="password" id="loginPass" required placeholder="Digite sua senha" value="admin123" />
+          <input type="password" id="loginPass" required placeholder="Digite a sua senha" value="admin123" />
         </div>
         <button type="submit" class="btn-primary" style="margin-top: 8px; padding: 12px; font-size: 14px;">
           Entrar no Painel
@@ -989,7 +989,7 @@
 
       <div class="login-hint">
         🔑 <strong>Credenciais Padrão:</strong><br />
-        Usuário: <code>admin</code> | Senha: <code>admin123</code>
+        Utilizador: <code>admin</code> | Senha: <code>admin123</code>
       </div>
     </div>
   </div>
@@ -1454,17 +1454,53 @@
               </div>
             </div>
 
-            <!-- Security: Password Change -->
+            <!-- Security: User Management & Password Change -->
             <div class="dashboard-panel">
-              <h3 style="font-size: 15px; margin-bottom: 16px; color: #fff;">4. Segurança e Senha do Painel</h3>
-              <div class="form-grid-2">
-                <div class="form-group">
-                  <label>Nova Senha de Acesso</label>
-                  <input type="password" id="setNewPassword" placeholder="Deixe em branco para não alterar" />
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap;">
+                <div>
+                  <h3 style="font-size: 15px; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 8px;">
+                    <span>👥</span> 4. Utilizadores e Segurança do Painel
+                  </h3>
+                  <p style="color: var(--tps-text-muted); font-size: 12.5px; margin: 4px 0 0 0;">
+                    Gerencie os utilizadores com permissão de acesso ao painel administrativo e defina as respetivas palavras-passe.
+                  </p>
                 </div>
-                <div class="form-group">
-                  <label>Confirmar Nova Senha</label>
-                  <input type="password" id="setConfirmPassword" placeholder="Repita a nova senha" />
+                <button type="button" class="btn-primary" onclick="openCreateUserModal()" style="padding: 7px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>+</span> Criar Novo Utilizador
+                </button>
+              </div>
+
+              <!-- Admin Users Table -->
+              <div style="overflow-x: auto; margin-bottom: 20px; border: 1px solid var(--tps-border); border-radius: 10px; background: #0B0E14;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+                  <thead>
+                    <tr style="border-bottom: 1px solid var(--tps-border); background: rgba(255, 255, 255, 0.02); color: #9CA3AF; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em;">
+                      <th style="padding: 10px 14px;">Utilizador</th>
+                      <th style="padding: 10px 14px;">Função</th>
+                      <th style="padding: 10px 14px;">Criado em</th>
+                      <th style="padding: 10px 14px; text-align: right;">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="adminUsersTableBody">
+                    <!-- Preenchido via renderAdminUsersTable() -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Quick Password Change for Active Session -->
+              <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--tps-border); border-radius: 10px; padding: 14px 16px;">
+                <h4 style="font-size: 13px; color: #E5E7EB; margin-bottom: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                  <span>🔑</span> Alteração Rápida da Minha Senha
+                </h4>
+                <div class="form-grid-2">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 12px;">Nova Senha de Acesso</label>
+                    <input type="password" id="setNewPassword" placeholder="Deixe em branco para não alterar" style="padding: 8px 12px; font-size: 13px;" />
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-size: 12px;">Confirmar Nova Senha</label>
+                    <input type="password" id="setConfirmPassword" placeholder="Repita a nova senha" style="padding: 8px 12px; font-size: 13px;" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1899,6 +1935,80 @@
     </div>
   </div>
 
+  <!-- MODAL: Criar Novo Utilizador -->
+  <div class="modal-backdrop" id="adminUserModal">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="adminUserModalTitle">Criar Novo Utilizador</h3>
+        <button class="modal-close" onclick="closeCreateUserModal()">&times;</button>
+      </div>
+      <form id="adminUserForm" onsubmit="handleSaveNewUser(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Nome Completo / Exibição *</label>
+            <input type="text" id="newUserName" required placeholder="Ex: Carlos Silva ou Operador CNC" />
+          </div>
+          <div class="form-group">
+            <label>Nome de Utilizador / Login *</label>
+            <input type="text" id="newUserLogin" required placeholder="Ex: carlossilva (min. 3 caracteres)" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Palavra-passe *</label>
+              <input type="password" id="newUserPass" required placeholder="Mínimo 4 caracteres" />
+            </div>
+            <div class="form-group">
+              <label>Confirmar Palavra-passe *</label>
+              <input type="password" id="newUserPassConfirm" required placeholder="Repita a palavra-passe" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Papel / Permissão</label>
+            <select id="newUserRole">
+              <option value="Super Admin">Super Admin</option>
+              <option value="Editor" selected>Gestor / Editor</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeCreateUserModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Utilizador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Alterar Palavra-passe de Utilizador -->
+  <div class="modal-backdrop" id="adminChangePassModal">
+    <div class="modal-box" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>Alterar Palavra-passe</h3>
+        <button class="modal-close" onclick="closeChangePasswordModal()">&times;</button>
+      </div>
+      <form id="adminChangePassForm" onsubmit="handleSaveUserPassword(event)">
+        <input type="hidden" id="changePassTargetUserId" />
+        <div class="modal-body">
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--tps-border); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
+            <span style="font-size: 12px; color: var(--tps-text-muted); display: block;">Utilizador selecionado:</span>
+            <strong id="changePassTargetUsername" style="color: #fff; font-size: 14px;">admin</strong>
+          </div>
+          <div class="form-group">
+            <label>Nova Palavra-passe *</label>
+            <input type="password" id="targetNewPassword" required placeholder="Mínimo 4 caracteres" />
+          </div>
+          <div class="form-group">
+            <label>Confirmar Nova Palavra-passe *</label>
+            <input type="password" id="targetConfirmPassword" required placeholder="Repita a palavra-passe" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Atualizar Senha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer"></div>
 
@@ -2013,7 +2123,8 @@
       document.getElementById('quickCompanyName').textContent = data.settings.companyName;
       document.getElementById('quickCompanyEmail').textContent = data.settings.email;
       document.getElementById('quickCompanyWhatsapp').textContent = data.settings.whatsapp;
-      document.getElementById('adminUsernameDisplay').textContent = data.admin.username;
+      const currentAdmin = (typeof getTpsCurrentAdminUser === 'function') ? getTpsCurrentAdminUser() : data.admin;
+      document.getElementById('adminUsernameDisplay').textContent = currentAdmin.name || currentAdmin.username;
 
       renderDashboardRecentLeads(data.leads);
       renderCategorySelectorsAndFilters(data.categories);
@@ -2022,6 +2133,7 @@
       renderVideoSlotsUI(slots);
       renderLeadsTable(data.leads);
       populateSettingsForm(data.settings);
+      renderAdminUsersTable();
     }
 
     // Render Recent Leads on Dashboard
@@ -3329,6 +3441,138 @@
         }
       };
       reader.readAsText(file);
+    }
+
+    // User Management Functions
+    function renderAdminUsersTable() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (!tbody) return;
+      const users = (typeof getTpsAdminUsers === 'function') ? getTpsAdminUsers() : [];
+      const current = (typeof getTpsCurrentAdminUser === 'function') ? getTpsCurrentAdminUser() : null;
+
+      if (!users || users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 18px; color: #9CA3AF;">Nenhum utilizador encontrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const isCurrent = current && (current.id === u.id || (current.username && current.username.toLowerCase() === u.username.toLowerCase()));
+        const isSingle = users.length <= 1;
+        const initials = (u.name || u.username).slice(0, 2).toUpperCase();
+        const roleBadge = u.role === 'Super Admin'
+          ? '<span class="kpi-badge" style="background: rgba(225, 25, 56, 0.15); color: #FF4D6D; border: 1px solid rgba(225, 25, 56, 0.3);">Super Admin</span>'
+          : '<span class="kpi-badge" style="background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3);">Gestor</span>';
+
+        return `
+          <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+            <td style="padding: 12px 14px;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex-shrink: 0;">
+                  ${initials}
+                </div>
+                <div>
+                  <strong style="color: #fff; font-size: 13px; display: block;">${escapeHtml(u.name || u.username)}</strong>
+                  <span style="color: var(--tps-text-muted); font-size: 11.5px; font-family: monospace;">@${escapeHtml(u.username)}</span>
+                  ${isCurrent ? '<span style="color: #10B981; font-size: 10.5px; margin-left: 6px; font-weight: 600;">(Sessão Atual)</span>' : ''}
+                </div>
+              </div>
+            </td>
+            <td style="padding: 12px 14px;">${roleBadge}</td>
+            <td style="padding: 12px 14px; color: #9CA3AF; font-size: 12px;">${escapeHtml(u.createdAt || '-')}</td>
+            <td style="padding: 12px 14px; text-align: right;">
+              <div style="display: inline-flex; gap: 6px;">
+                <button type="button" class="btn-secondary" onclick="openChangePasswordModal('${u.id}', '${escapeHtml(u.username)}')" style="padding: 5px 10px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">
+                  <span>🔑</span> Mudar Senha
+                </button>
+                ${(!isCurrent && !isSingle) ? `
+                  <button type="button" class="btn-action-icon danger" onclick="handleDeleteUser('${u.id}', '${escapeHtml(u.username)}')" title="Excluir Utilizador" style="padding: 5px 8px;">
+                    🗑️
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openCreateUserModal() {
+      document.getElementById('adminUserForm').reset();
+      const modal = document.getElementById('adminUserModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeCreateUserModal() {
+      const modal = document.getElementById('adminUserModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function handleSaveNewUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const username = document.getElementById('newUserLogin').value.trim();
+      const pass = document.getElementById('newUserPass').value;
+      const passConfirm = document.getElementById('newUserPassConfirm').value;
+      const role = document.getElementById('newUserRole').value;
+
+      if (pass !== passConfirm) {
+        showToast("A confirmação de senha não confere.", "error");
+        return;
+      }
+
+      try {
+        createTpsAdminUser({ username, password: pass, name, role });
+        showToast(`Utilizador "${username}" criado com sucesso!`, "success");
+        closeCreateUserModal();
+        renderAdminUsersTable();
+      } catch (err) {
+        showToast(err.message || "Erro ao criar utilizador.", "error");
+      }
+    }
+
+    function openChangePasswordModal(userId, username) {
+      document.getElementById('adminChangePassForm').reset();
+      document.getElementById('changePassTargetUserId').value = userId;
+      document.getElementById('changePassTargetUsername').textContent = '@' + username;
+      const modal = document.getElementById('adminChangePassModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeChangePasswordModal() {
+      const modal = document.getElementById('adminChangePassModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function handleSaveUserPassword(e) {
+      e.preventDefault();
+      const userId = document.getElementById('changePassTargetUserId').value;
+      const newPass = document.getElementById('targetNewPassword').value;
+      const confirmPass = document.getElementById('targetConfirmPassword').value;
+
+      if (newPass !== confirmPass) {
+        showToast("A confirmação de senha não confere.", "error");
+        return;
+      }
+
+      try {
+        changeTpsAdminUserPassword(userId, newPass);
+        showToast("Senha alterada com sucesso!", "success");
+        closeChangePasswordModal();
+      } catch (err) {
+        showToast(err.message || "Erro ao alterar senha.", "error");
+      }
+    }
+
+    function handleDeleteUser(userId, username) {
+      if (confirm(`Tem a certeza que deseja remover o utilizador "${username}"?`)) {
+        try {
+          deleteTpsAdminUser(userId);
+          showToast(`Utilizador "${username}" removido com sucesso.`, "success");
+          renderAdminUsersTable();
+        } catch (err) {
+          showToast(err.message || "Erro ao excluir utilizador.", "error");
+        }
+      }
     }
 
     // Helper: Toast Notification

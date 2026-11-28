@@ -32,6 +32,16 @@ const DEFAULT_TPS_DATA = {
     username: "admin",
     password: "admin123" // Default password
   },
+  adminUsers: [
+    {
+      id: "u_admin",
+      username: "admin",
+      password: "admin123",
+      name: "Administrador Principal",
+      role: "Super Admin",
+      createdAt: "2026-11-28"
+    }
+  ],
   categories: [
     { id: "cutter", name: "Mesa de Corte Digital (Cutter)", en: "Digital Cutters" },
     { id: "bender", name: "Dobradora de Letras-Caixa (Bender)", en: "Channel Letter Benders" },
@@ -284,6 +294,18 @@ function getTpsData() {
     }
     if (!data.categories || !Array.isArray(data.categories) || data.categories.length === 0) {
       data.categories = JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.categories));
+    }
+    if (!data.adminUsers || !Array.isArray(data.adminUsers) || data.adminUsers.length === 0) {
+      data.adminUsers = [
+        {
+          id: "u_admin",
+          username: (data.admin && data.admin.username) || "admin",
+          password: (data.admin && data.admin.password) || "admin123",
+          name: "Administrador Principal",
+          role: "Super Admin",
+          createdAt: new Date().toISOString().slice(0, 10)
+        }
+      ];
     }
     if (data.machines && Array.isArray(data.machines)) {
       data.machines.forEach(m => {
@@ -543,15 +565,51 @@ function saveSettings(newSettings) {
   return data.settings;
 }
 
-// Auth Session Management
+// Auth Session & Multi-User Management
+const TPS_SESSION_USER_KEY = 'tps_admin_session_user';
+
 function isTpsAdminLoggedIn() {
   return sessionStorage.getItem(TPS_AUTH_KEY) === 'true';
 }
 
+function getTpsCurrentAdminUser() {
+  try {
+    const raw = sessionStorage.getItem(TPS_SESSION_USER_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const data = getTpsData();
+  const u = (data.adminUsers && data.adminUsers[0]) || { username: 'admin', name: 'Administrador Principal' };
+  return { id: u.id, username: u.username, name: u.name, role: u.role };
+}
+
 function loginTpsAdmin(user, pass) {
   const data = getTpsData();
-  if (user === data.admin.username && pass === data.admin.password) {
+  const cleanUser = (user || '').trim().toLowerCase();
+
+  // 1. Check in adminUsers list
+  if (data.adminUsers && Array.isArray(data.adminUsers)) {
+    const match = data.adminUsers.find(u => (u.username || '').toLowerCase() === cleanUser && u.password === pass);
+    if (match) {
+      sessionStorage.setItem(TPS_AUTH_KEY, 'true');
+      sessionStorage.setItem(TPS_SESSION_USER_KEY, JSON.stringify({
+        id: match.id,
+        username: match.username,
+        name: match.name || match.username,
+        role: match.role || 'Admin'
+      }));
+      return true;
+    }
+  }
+
+  // 2. Fallback to legacy single admin
+  if (data.admin && data.admin.username && data.admin.username.toLowerCase() === cleanUser && pass === data.admin.password) {
     sessionStorage.setItem(TPS_AUTH_KEY, 'true');
+    sessionStorage.setItem(TPS_SESSION_USER_KEY, JSON.stringify({
+      id: 'u_admin',
+      username: data.admin.username,
+      name: 'Administrador Principal',
+      role: 'Super Admin'
+    }));
     return true;
   }
   return false;
@@ -559,11 +617,98 @@ function loginTpsAdmin(user, pass) {
 
 function logoutTpsAdmin() {
   sessionStorage.removeItem(TPS_AUTH_KEY);
+  sessionStorage.removeItem(TPS_SESSION_USER_KEY);
+}
+
+function getTpsAdminUsers() {
+  const data = getTpsData();
+  return (data.adminUsers || []).map(u => ({
+    id: u.id,
+    username: u.username,
+    name: u.name || u.username,
+    role: u.role || 'Admin',
+    createdAt: u.createdAt || '2026-11-28'
+  }));
+}
+
+function createTpsAdminUser({ username, password, name, role }) {
+  const data = getTpsData();
+  if (!data.adminUsers) data.adminUsers = [];
+
+  const cleanUser = (username || '').trim().toLowerCase();
+  if (!cleanUser) throw new Error('Nome de utilizador é obrigatório.');
+  if (cleanUser.length < 3) throw new Error('O nome de utilizador deve ter pelo menos 3 caracteres.');
+  if (data.adminUsers.some(u => (u.username || '').toLowerCase() === cleanUser)) {
+    throw new Error('Este nome de utilizador já existe.');
+  }
+  if (!password || password.length < 4) {
+    throw new Error('A palavra-passe deve ter pelo menos 4 caracteres.');
+  }
+
+  const newUser = {
+    id: 'u_' + Date.now(),
+    username: cleanUser,
+    password: password,
+    name: (name || '').trim() || cleanUser,
+    role: role || 'Editor',
+    createdAt: new Date().toISOString().slice(0, 10)
+  };
+
+  data.adminUsers.push(newUser);
+  saveTpsData(data);
+  return newUser;
+}
+
+function changeTpsAdminUserPassword(userIdOrUsername, newPassword) {
+  if (!newPassword || newPassword.length < 4) {
+    throw new Error('A nova palavra-passe deve ter pelo menos 4 caracteres.');
+  }
+  const data = getTpsData();
+  if (!data.adminUsers) data.adminUsers = [];
+
+  const user = data.adminUsers.find(u => u.id === userIdOrUsername || (u.username && u.username.toLowerCase() === String(userIdOrUsername).toLowerCase()));
+  if (!user) throw new Error('Utilizador não encontrado.');
+
+  user.password = newPassword;
+
+  // Sync legacy data.admin if it is the primary admin
+  if (user.username === 'admin' || (data.admin && data.admin.username === user.username)) {
+    data.admin.password = newPassword;
+  }
+
+  saveTpsData(data);
+  return true;
 }
 
 function changeTpsAdminPassword(newPass) {
+  const current = getTpsCurrentAdminUser();
+  if (current && current.id) {
+    return changeTpsAdminUserPassword(current.id, newPass);
+  }
   const data = getTpsData();
   data.admin.password = newPass;
+  if (data.adminUsers && data.adminUsers.length > 0) {
+    data.adminUsers[0].password = newPass;
+  }
+  saveTpsData(data);
+  return true;
+}
+
+function deleteTpsAdminUser(userIdOrUsername) {
+  const data = getTpsData();
+  if (!data.adminUsers || data.adminUsers.length <= 1) {
+    throw new Error('Não é possível excluir o único administrador do sistema.');
+  }
+
+  const current = getTpsCurrentAdminUser();
+  const target = data.adminUsers.find(u => u.id === userIdOrUsername || (u.username && u.username.toLowerCase() === String(userIdOrUsername).toLowerCase()));
+  if (!target) throw new Error('Utilizador não encontrado.');
+
+  if (current && target.id === current.id) {
+    throw new Error('Não é possível excluir o utilizador atualmente em sessão.');
+  }
+
+  data.adminUsers = data.adminUsers.filter(u => u.id !== target.id);
   saveTpsData(data);
   return true;
 }

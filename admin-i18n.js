@@ -328,6 +328,35 @@
     'Testar Vídeo': ['Test Video', '测试视频'],
     'Vídeo demonstrativo': ['Demo video', '演示视频'],
 
+    // User Management & Security
+    'Utilizador': ['User', '用户'],
+    'Utilizadores': ['Users', '用户'],
+    'Utilizadores e Segurança do Painel': ['Users & Panel Security', '用户与后台安全'],
+    'Gerencie os utilizadores com permissão de acesso ao painel administrativo e defina as respetivas palavras-passe': ['Manage users authorized to access the admin panel and configure their passwords', '管理有权访问管理后台的用户并配置其密码'],
+    'Criar Novo Utilizador': ['Create New User', '创建新用户'],
+    'Novo Utilizador': ['New User', '新用户'],
+    'Nome Completo / Exibição': ['Full Name / Display', '姓名 / 显示名称'],
+    'Nome de Utilizador / Login': ['Username / Login', '用户名 / 登录名'],
+    'Palavra-passe': ['Password', '密码'],
+    'Confirmar Palavra-passe': ['Confirm Password', '确认密码'],
+    'Papel / Permissão': ['Role / Permission', '角色 / 权限'],
+    'Super Admin': ['Super Admin', '超级管理员'],
+    'Gestor / Editor': ['Manager / Editor', '管理员 / 编辑'],
+    'Gestor': ['Manager', '管理员'],
+    'Salvar Utilizador': ['Save User', '保存用户'],
+    'Alterar Palavra-passe': ['Change Password', '修改密码'],
+    'Mudar Senha': ['Change Password', '修改密码'],
+    'Atualizar Senha': ['Update Password', '更新密码'],
+    'Utilizador selecionado': ['Selected user', '已选用户'],
+    'Alteração Rápida da Minha Senha': ['Quick Change Current Password', '快速修改当前密码'],
+    'Sessão Atual': ['Current Session', '当前会话'],
+    'Criado em': ['Created At', '创建时间'],
+    'Função': ['Role', '角色'],
+    'Ações': ['Actions', '操作'],
+    'Excluir Utilizador': ['Delete User', '删除用户'],
+    'Nenhum utilizador encontrado': ['No users found', '未找到用户'],
+    'Senha alterada com sucesso': ['Password changed successfully', '密码修改成功'],
+
     // Document title
     'TPS Technology | Painel Administrativo': ['TPS Technology | Admin Panel', 'TPS Technology | 管理后台']
   };
@@ -360,7 +389,10 @@
     [/^Vídeo "(.+)" carregado com sucesso para este local!$/, 'Video "$1" uploaded successfully for this placement!', '视频“$1”已成功上传至该位置！'],
     [/^Vídeo local "(.+)" carregado com sucesso!$/, 'Local video "$1" uploaded successfully!', '本地视频“$1”上传成功！'],
     [/^Demonstração: (.+)$/, 'Demo: $1', '演示：$1'],
-    [/^📁 Ficheiro local do computador: (.+)$/, '📁 Local computer file: $1', '📁 电脑本地文件：$1']
+    [/^📁 Ficheiro local do computador: (.+)$/, '📁 Local computer file: $1', '📁 电脑本地文件：$1'],
+    [/^Utilizador "(.+)" criado com sucesso!$/, 'User "$1" created successfully!', '用户“$1”创建成功！'],
+    [/^Utilizador "(.+)" removido com sucesso\.$/, 'User "$1" removed successfully.', '用户“$1”已删除。'],
+    [/^Tem a certeza que deseja remover o utilizador "(.+)"\?$/, 'Are you sure you want to remove user "$1"?', '确定要删除用户“$1”吗？']
   ];
 
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
