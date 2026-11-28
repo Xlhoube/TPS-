@@ -768,22 +768,28 @@
       border-color: var(--tps-red);
     }
     .tool-select-btn {
-      color: #ffffff;
+      color: #ffffff !important;
     }
     .tool-head-tag {
-      color: var(--tps-text-muted, #9CA3AF);
+      color: #D1D5DB !important;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
+      letter-spacing: 0.02em;
     }
     .tool-head-name {
-      color: #ffffff;
+      color: #ffffff !important;
       font-size: 15px;
       font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     }
     .tool-select-btn.active .tool-head-tag {
-      color: #FF4D6D;
+      color: #FF4D6D !important;
+    }
+    .tool-select-btn.active .tool-head-name {
+      color: #ffffff !important;
+      font-weight: 700;
     }
     .tool-summary strong {
       display: block;
@@ -2323,7 +2329,8 @@
       </div>
     </div>
   </div>
-  <!-- TPS Shared Dynamic Data Layer -->
+  <!-- TPS Video Storage & Shared Dynamic Data Layer -->
+  <script src="video-storage.js"></script>
   <script src="data.js"></script>
 
   <script>

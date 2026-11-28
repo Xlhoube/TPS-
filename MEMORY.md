@@ -5,14 +5,15 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.2.0
+- **Versão:** v0.3.0
 - **Data de Início:** 2026-11-28
 
 ---
 
 ## 🛠️ Stack Tecnológica
 - **Frontend:** HTML5 semântico, CSS3 com variáveis de tema escuro (`--tps-surface`, `--tps-red`).
-- **Lógica e Persistência:** JavaScript Vanilla ES6+, persistência instantânea em `localStorage` com suporte a exportação/importação JSON.
+- **Lógica e Persistência:** JavaScript Vanilla ES6+, persistência instantânea em `localStorage` para metadados e definições.
+- **Motor de Vídeos Locais (IndexedDB):** Módulo `video-storage.js` com base de dados `tps_videos_db` para armazenamento binário seguro de ficheiros de vídeo grandes (.mp4, .webm, .mov) sem ultrapassar o limite de quota de 5MB do `localStorage`.
 - **Processamento de Imagens:** Redimensionamento e compressão automática via HTML5 Canvas (WebP/JPEG 0.82, max 1280px) para otimizar armazenamento sem ultrapassar cotas do browser.
 - **Internacionalização:** Módulo dinâmico `admin-i18n.js` com suporte integral a Inglês (EN) e Chinês Simplificado (中文).
 
@@ -26,6 +27,13 @@
   - Pré-visualização com miniatura, botão para trocar e botão para remover foto.
   - Alternativa de colar link direto de imagem web ou caminho local.
   - Botão de upload rápido diretamente nos cartões de equipamento do catálogo.
+- `[2026-11-28]`: Implementação de carregamento de vídeos demonstrativos a partir do computador:
+  - Criação do motor `video-storage.js` baseado em IndexedDB (`tps_videos_db`) com gestão de URLs em memória (`URL.createObjectURL()`) e pré-carregamento automático.
+  - Cartão de vinculação rápida com alternador entre Ficheiro do Computador e Link da Web (YouTube/Vimeo).
+  - Suporte de upload de ficheiro de vídeo local nos slots de exibição e no modal de edição de equipamento.
+  - Resolução transparente no leitor HTML5 (`<video controls autoplay>`) tanto no painel de administração como na página pública (`index.html`).
+  - Atualização do dicionário bilíngue `admin-i18n.js` com todos os termos e expressões de gestão de vídeo local.
+  - Correção da imagem do logótipo da TPS no painel de administração (`admin.html`), substituindo base64 por ficheiro direto de alta definição.
 
 ---
 
@@ -33,6 +41,7 @@
 - **O que já funciona:**
   - Servidor de testes local ativo em `http://localhost:8080`.
   - Catálogo de máquinas e cabeçotes modulares com suporte a fotos (upload local ou link web).
+  - Carregamento de vídeos demonstrativos locais do computador (.mp4, .webm, .mov) via IndexedDB e links web.
   - Painel de administração com suporte bilíngue EN / 中文.
   - Gestão de vídeos com vínculo direto aos pontos da página.
   - CRM de leads e cotações com exportação CSV.

@@ -642,12 +642,18 @@ function parseVideoSource(input, fallbackId = 'GMqbIyp5d2I') {
     };
   }
 
-  // 3. Direct HTML5 video file (.mp4, .webm, .ogg, .mov)
-  if (/\.(mp4|webm|ogg|mov)($|\?)/i.test(str)) {
+  // Resolve indexeddb: URLs if available via TpsVideoStorage
+  let resolvedUrl = str;
+  if (typeof window !== 'undefined' && window.TpsVideoStorage && str.startsWith('indexeddb:')) {
+    resolvedUrl = window.TpsVideoStorage.resolveUrlSync(str) || str;
+  }
+
+  // 3. Direct HTML5 video file (.mp4, .webm, .ogg, .mov, blob:, data:video/, indexeddb:)
+  if (resolvedUrl.startsWith('blob:') || resolvedUrl.startsWith('data:video/') || resolvedUrl.startsWith('indexeddb:') || /\.(mp4|webm|ogg|mov)($|\?)/i.test(resolvedUrl)) {
     return {
       type: 'video',
       id: str,
-      embedUrl: str
+      embedUrl: resolvedUrl
     };
   }
 
@@ -696,11 +702,20 @@ function resolveTpsSlotVideo(slotOrTitle) {
 
     const q = (slotOrTitle || '').trim().toLowerCase();
 
+    // Helper to resolve local indexeddb blob URL if present
+    const resolveUrl = (rawUrl) => {
+      if (!rawUrl) return '';
+      if (typeof window !== 'undefined' && window.TpsVideoStorage && rawUrl.startsWith('indexeddb:')) {
+        return window.TpsVideoStorage.resolveUrlSync(rawUrl) || rawUrl;
+      }
+      return rawUrl;
+    };
+
     // 1. Direct slot ID (exact or case-insensitive)
     if (data.videoSlots && Array.isArray(data.videoSlots)) {
       const direct = data.videoSlots.find(s => s.id === slotOrTitle || s.id.toLowerCase() === q);
       if (direct && direct.url && direct.url.trim()) {
-        return { title: direct.label || direct.defaultTitle || slotOrTitle, url: direct.url.trim(), fallbackId: 'GMqbIyp5d2I' };
+        return { title: direct.label || direct.defaultTitle || slotOrTitle, url: resolveUrl(direct.url.trim()), fallbackId: 'GMqbIyp5d2I' };
       }
     }
 
@@ -708,7 +723,7 @@ function resolveTpsSlotVideo(slotOrTitle) {
     if (q === 'hero' || q.includes('hero') || q.includes('speed run') || q.includes('production demo')) {
       const s = (data.videoSlots || []).find(x => x.id === 'hero');
       if (s && s.url && s.url.trim()) {
-        return { title: s.label || 'TPS-2516 Flatbed Cutter — 4K Speed Run', url: s.url.trim(), fallbackId: 'GMqbIyp5d2I' };
+        return { title: s.label || 'TPS-2516 Flatbed Cutter — 4K Speed Run', url: resolveUrl(s.url.trim()), fallbackId: 'GMqbIyp5d2I' };
       }
     }
 
@@ -721,7 +736,7 @@ function resolveTpsSlotVideo(slotOrTitle) {
         return (id && q === id) || (mod && (q === mod || q.includes(mod))) || (tit && q.includes(tit));
       });
       if (mach && mach.videoUrl && mach.videoUrl.trim()) {
-        return { title: mach.videoTitle || mach.model || slotOrTitle, url: mach.videoUrl.trim(), fallbackId: 'GMqbIyp5d2I' };
+        return { title: mach.videoTitle || mach.model || slotOrTitle, url: resolveUrl(mach.videoUrl.trim()), fallbackId: 'GMqbIyp5d2I' };
       }
     }
 

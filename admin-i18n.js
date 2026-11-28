@@ -304,6 +304,30 @@
     'Dados de fábrica restaurados com sucesso': ['Factory data restored successfully', '出厂数据已恢复'],
     'Backup JSON importado e aplicado com sucesso': ['JSON backup imported and applied successfully', 'JSON 备份已导入并应用'],
 
+    // Video upload & management
+    'Vincular Vídeo ao Site': ['Link Video to Website', '为网站关联视频'],
+    'Carregue um vídeo do seu computador (.mp4, .webm) ou cole um link do YouTube/Vimeo': ['Upload a video from your computer (.mp4, .webm) or paste a YouTube/Vimeo link', '从电脑上传视频（.mp4、.webm）或粘贴 YouTube/Vimeo 链接'],
+    'Carregar do Computador': ['Upload from Computer', '从电脑上传'],
+    'Link da Web (YouTube/Vimeo)': ['Web Link (YouTube/Vimeo)', '网络链接（YouTube/Vimeo）'],
+    'Selecionar Ficheiro de Vídeo (.mp4, .webm, .mov)': ['Select Video File (.mp4, .webm, .mov)', '选择视频文件（.mp4、.webm、.mov）'],
+    'Clique para escolher o vídeo do computador': ['Click to choose video from computer', '点击从电脑选择视频'],
+    'Procurar': ['Browse', '浏览'],
+    'Carregar Vídeo': ['Upload Video', '上传视频'],
+    'Vídeo Demonstrativo do Equipamento': ['Equipment Demo Video', '设备演示视频'],
+    'Ou cole o link do YouTube, Vimeo ou MP4': ['Or paste YouTube, Vimeo or MP4 link', '或粘贴 YouTube、Vimeo、MP4 链接'],
+    'Ficheiro local selecionado': ['Local file selected', '已选择本地文件'],
+    'Por favor, selecione um arquivo de vídeo do computador': ['Please select a video file from your computer', '请选择电脑中的视频文件'],
+    'Por favor, selecione um ficheiro de vídeo do computador': ['Please select a video file from your computer', '请选择电脑中的视频文件'],
+    'Erro ao guardar vídeo no armazenamento local': ['Error saving video in local storage', '在本地存储保存视频时出错'],
+    'Erro ao processar ficheiro de vídeo': ['Error processing video file', '处理视频文件时出错'],
+    'Erro ao guardar vídeo local da máquina': ['Error saving local machine video', '保存机器本地视频时出错'],
+    'Nenhum vídeo configurado para pré-visualização': ['No video configured for preview', '未配置可供预览的视频'],
+    'Vídeo Local': ['Local Video', '本地视频'],
+    'Substituir Vídeo': ['Replace Video', '替换视频'],
+    'Remover Vídeo': ['Remove Video', '移除视频'],
+    'Testar Vídeo': ['Test Video', '测试视频'],
+    'Vídeo demonstrativo': ['Demo video', '演示视频'],
+
     // Document title
     'TPS Technology | Painel Administrativo': ['TPS Technology | Admin Panel', 'TPS Technology | 管理后台']
   };
@@ -330,7 +354,13 @@
     [/^Mat: (.+)$/, 'Mat: $1', '材料：$1'],
     [/^Ex: (.+)$/,
       (m, s) => 'e.g. ' + s.replace(/ ou /g, ' or '),
-      (m, s) => '例如：' + s.replace(/ ou /g, ' 或 ')]
+      (m, s) => '例如：' + s.replace(/ ou /g, ' 或 ')],
+    [/^Vídeo "(.+)" adicionado à galeria!$/, 'Video "$1" added to the gallery!', '视频“$1”已添加到视频库！'],
+    [/^Vídeo "(.+)" vinculado com sucesso!$/, 'Video "$1" linked successfully!', '视频“$1”绑定成功！'],
+    [/^Vídeo "(.+)" carregado com sucesso para este local!$/, 'Video "$1" uploaded successfully for this placement!', '视频“$1”已成功上传至该位置！'],
+    [/^Vídeo local "(.+)" carregado com sucesso!$/, 'Local video "$1" uploaded successfully!', '本地视频“$1”上传成功！'],
+    [/^Demonstração: (.+)$/, 'Demo: $1', '演示：$1'],
+    [/^📁 Ficheiro local do computador: (.+)$/, '📁 Local computer file: $1', '📁 电脑本地文件：$1']
   ];
 
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
