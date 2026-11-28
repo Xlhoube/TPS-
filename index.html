@@ -2809,7 +2809,7 @@
                 </div>
                 <div class="eq-card-actions">
                   <button onclick="openVideoModal('${machSlotId}', '${(m.videoUrl || '').replace(/'/g, "\\'")}', '${escapeHtml(model)}')" class="btn btn-glass btn-sm">Watch Video</button>
-                  <button type="button" onclick="openConfiguratorModal('${escapeHtml(model)}')" class="btn btn-glass btn-sm">Configure</button>
+                  ${m.configurable !== false ? `<button type="button" onclick="openConfiguratorModal('${escapeHtml(model)}')" class="btn btn-glass btn-sm">Configure</button>` : ''}
                   <a href="#contact" class="btn btn-glow btn-sm" onclick="prefillInquiryEquipment('${escapeHtml(model)}')">Request Quote</a>
                 </div>
               </div>
@@ -3060,7 +3060,8 @@
     function getConfiguratorMachines() {
       const data = (typeof getTpsData === 'function') ? getTpsData() : null;
       if (data && Array.isArray(data.machines) && data.machines.length > 0) {
-        return data.machines;
+        const configurable = data.machines.filter(m => m.configurable !== false);
+        return configurable.length > 0 ? configurable : data.machines;
       }
       return [
         { model: 'TPS-2516 Flatbed Digital Cutter', sub: '2500 × 1600 mm' },

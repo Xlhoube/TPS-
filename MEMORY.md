@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.0
+- **Versão:** v0.7.1
 - **Data de Início:** 2026-11-28
 
 ---
@@ -92,6 +92,10 @@
   - Adição do objeto `configurator` em `DEFAULT_TPS_DATA` (`title`, `subtitle`, `bedSizes`, `addons`), preenchimento automático em `getTpsData()` e função `saveConfiguratorSettings(cfg)` em `data.js`.
   - Novo botão **Configurador de Modelos** no separador de Máquinas e modal `#configuratorSettingsModal` em `admin.html` para editar título, subtítulo, tamanhos de mesa e opções de automação/acessórios.
   - Ligação dinâmica do modal `#configuratorModal` em `index.html` a `getTpsData().configurator` via `getConfiguratorSettings()`.
+  - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
+- `[2026-11-28]`: Adição da opção por modelo para ativar ou desativar a configuração personalizada (v0.7.1):
+  - Adição da caixa de seleção `#machConfigurable` na criação/edição de equipamentos em `admin.html` (`openMachineModal`, `editMachine`, `handleSaveMachine`) e etiqueta de estado (`Configurável` / `Configuração Fixa`) nos cartões de máquina.
+  - Filtragem automática em `index.html` (`renderDynamicCatalog` e `getConfiguratorMachines`) para ocultar o botão `Configure` e remover do Configurador de Modelos os equipamentos marcados como não configuráveis (`m.configurable === false`).
   - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
 
 ---
