@@ -1,0 +1,40 @@
+# MEMORY.md | TPS Technology Portal
+
+## 📌 Contexto do Projeto
+- **Nome:** Hangzhou TPS Technology Portal & Admin Center
+- **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
+- **Ambiente:** Servidor estático local (porta 8080) / Web
+- **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
+- **Versão:** v0.2.0
+- **Data de Início:** 2026-11-28
+
+---
+
+## 🛠️ Stack Tecnológica
+- **Frontend:** HTML5 semântico, CSS3 com variáveis de tema escuro (`--tps-surface`, `--tps-red`).
+- **Lógica e Persistência:** JavaScript Vanilla ES6+, persistência instantânea em `localStorage` com suporte a exportação/importação JSON.
+- **Processamento de Imagens:** Redimensionamento e compressão automática via HTML5 Canvas (WebP/JPEG 0.82, max 1280px) para otimizar armazenamento sem ultrapassar cotas do browser.
+- **Internacionalização:** Módulo dinâmico `admin-i18n.js` com suporte integral a Inglês (EN) e Chinês Simplificado (中文).
+
+---
+
+## 📋 Histórico de Decisões e Alterações
+- `[2026-11-28]`: Correção de contraste e legibilidade das etiquetas das cabeças modulares (`Modular Head #01..05`) no seletor interativo da página principal (`index.html`).
+- `[2026-11-28]`: Implementação do sistema de alternância de idioma (EN / 中文) no painel administrativo (`admin-i18n.js`), cobrindo textos estáticos, modais, placeholders, alertas e tabelas.
+- `[2026-11-28]`: Implementação do sistema de upload de fotos no catálogo de máquinas e cabeçotes:
+  - Zona de arrastar e largar (Drag & Drop) e carregamento de fotos a partir do computador.
+  - Pré-visualização com miniatura, botão para trocar e botão para remover foto.
+  - Alternativa de colar link direto de imagem web ou caminho local.
+  - Botão de upload rápido diretamente nos cartões de equipamento do catálogo.
+
+---
+
+## 🔧 Estado Atual e Próximos Passos
+- **O que já funciona:**
+  - Servidor de testes local ativo em `http://localhost:8080`.
+  - Catálogo de máquinas e cabeçotes modulares com suporte a fotos (upload local ou link web).
+  - Painel de administração com suporte bilíngue EN / 中文.
+  - Gestão de vídeos com vínculo direto aos pontos da página.
+  - CRM de leads e cotações com exportação CSV.
+- **Itens em aberto:**
+  - Ajustes pontuais solicitados pelo cliente para novas fotos ou campos de especificações.
