@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.5.2
+- **Versão:** v0.5.3
 - **Data de Início:** 2026-11-28
 
 ---
@@ -59,6 +59,12 @@
   - Remoção do ponto verde luminoso no botão flutuante de acesso rápido ao painel de administração (`🔐 Acessar Painel Admin`).
   - Remoção do ponto verde luminoso (`.live-dot`) no indicador "Online & Sincronizado" da barra superior do painel administrativo.
   - Remoção de todos os carateres e marcadores circulares `●` das tabelas de leads, cartões de máquinas e cartões de ferramentas.
+- `[2026-11-28]`: Eliminação de ecrãs negros nos cartões de vídeo da galeria e do mostrador Hero:
+  - Descarregamento e armazenamento local de miniaturas em alta definição em `assets/thumbnails/` para funcionamento offline instantâneo.
+  - Implementação da função global `getTpsVideoThumbnail(item)` em `data.js` com extração automática de IDs do YouTube e mapeamento transparente para slots e vídeos locais.
+  - Atualização dos cartões estáticos e dinâmicos em `index.html` com imagens `img.thumb-bg-img`, camada gradiente `thumb-screen-overlay` e efeito de ampliação suave ao passar o rato (*hover*).
+  - Atualização do ecrã de vídeo do Hero (`.video-viewport`) com a miniatura do sistema de corte TPS-2516 por trás do raio laser de simulação.
+  - Adição de miniaturas visuais na listagem de gestão de vídeos do painel de administração (`admin.html`).
 
 ---
 

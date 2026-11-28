@@ -317,7 +317,10 @@
     .video-viewport {
       aspect-ratio: 16 / 9;
       border-radius: 16px;
-      background: #000;
+      background: #111418;
+      background-image: url('assets/thumbnails/GMqbIyp5d2I.jpg');
+      background-size: cover;
+      background-position: center;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -326,12 +329,16 @@
       cursor: pointer;
       border: 1px solid rgba(255, 255, 255, 0.1);
       box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+      transition: border-color 0.3s ease;
+    }
+    .video-viewport:hover {
+      border-color: rgba(225, 25, 56, 0.5);
     }
     .cutting-simulation {
       position: absolute;
       inset: 0;
       background: 
-        radial-gradient(circle at 60% 45%, rgba(225, 25, 56, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 60% 45%, rgba(225, 25, 56, 0.28) 0%, rgba(14, 16, 20, 0.6) 75%),
         repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 10px);
     }
     .simulation-crosshair {
@@ -908,25 +915,50 @@
     }
     .thumb-screen {
       aspect-ratio: 16 / 9;
-      background: #000;
+      background: #111418;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+    }
+    .thumb-screen img.thumb-bg-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease, filter 0.35s ease;
+      filter: brightness(0.8);
+    }
+    .thumb-screen-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.6) 100%);
+      pointer-events: none;
+    }
+    .video-thumb-card:hover .thumb-screen img.thumb-bg-img {
+      transform: scale(1.08);
+      filter: brightness(0.95);
     }
     .thumb-screen .mini-play {
+      position: relative;
+      z-index: 2;
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: rgba(225, 25, 56, 0.9);
+      background: rgba(225, 25, 56, 0.95);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s;
+      transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
     }
     .video-thumb-card:hover .mini-play {
       transform: scale(1.15);
       background: var(--tps-red);
+      box-shadow: 0 6px 20px var(--tps-red-glow);
     }
     .mini-play svg {
       width: 18px;
@@ -936,13 +968,16 @@
     }
     .thumb-time {
       position: absolute;
+      z-index: 2;
       bottom: 8px;
       right: 8px;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.85);
       color: #fff;
       font-size: 11px;
-      padding: 2px 6px;
+      font-weight: 600;
+      padding: 3px 8px;
       border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.15);
     }
     .video-thumb-info {
       padding: 16px;
@@ -1853,6 +1888,8 @@
       <div class="video-showcase-grid" id="mainVideoShowcaseGrid">
         <div class="video-thumb-card" onclick="openVideoModal('Speed Demonstration: 20mm Acrylic Router Cutting')">
           <div class="thumb-screen">
+            <img src="assets/thumbnails/hEXpDpmNIVk.jpg" alt="Speed Demonstration: 20mm Acrylic Router Cutting" class="thumb-bg-img" loading="lazy" />
+            <div class="thumb-screen-overlay"></div>
             <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
             <span class="thumb-time">01:45</span>
           </div>
@@ -1864,6 +1901,8 @@
 
         <div class="video-thumb-card" onclick="openVideoModal('High-Speed Corrugated Packaging Die-Less Cutting')">
           <div class="thumb-screen">
+            <img src="assets/thumbnails/qtu6dGmeJA4.jpg" alt="High-Speed Corrugated Packaging Die-Less Cutting" class="thumb-bg-img" loading="lazy" />
+            <div class="thumb-screen-overlay"></div>
             <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
             <span class="thumb-time">02:20</span>
           </div>
@@ -1875,6 +1914,8 @@
 
         <div class="video-thumb-card" onclick="openVideoModal('TPS-B130 Channel Letter Flanging & 3D Bending')">
           <div class="thumb-screen">
+            <img src="assets/thumbnails/ICYHOPTF7Ac.jpg" alt="TPS-B130 Channel Letter Flanging & 3D Bending" class="thumb-bg-img" loading="lazy" />
+            <div class="thumb-screen-overlay"></div>
             <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
             <span class="thumb-time">03:10</span>
           </div>
@@ -2589,9 +2630,14 @@
           videoGrid.innerHTML = gallerySlots.map((s, idx) => {
             const hasVideo = !!(s.url && s.url.trim());
             const displayTitle = s.label || s.defaultTitle || `Vídeo Demonstração #${idx + 1}`;
+            const thumbUrl = (typeof getTpsVideoThumbnail === 'function') 
+              ? getTpsVideoThumbnail(s) 
+              : (s.poster || 'assets/thumbnails/hEXpDpmNIVk.jpg');
             return `
               <div class="video-thumb-card" onclick="openVideoModal('${s.id}', '${(s.url || '').replace(/'/g, "\\'")}', '${escapeHtml(displayTitle)}')">
                 <div class="thumb-screen">
+                  <img src="${thumbUrl}" alt="${escapeHtml(displayTitle)}" class="thumb-bg-img" loading="lazy" onerror="this.src='assets/thumbnails/hEXpDpmNIVk.jpg'" />
+                  <div class="thumb-screen-overlay"></div>
                   <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
                   <span class="thumb-time">${hasVideo ? '▶ ASSISTIR' : '4K DEMO'}</span>
                 </div>
@@ -2603,18 +2649,25 @@
             `;
           }).join('');
         } else if (data.videos && data.videos.length > 0) {
-          videoGrid.innerHTML = data.videos.map(v => `
-            <div class="video-thumb-card" onclick="openVideoModal('${v.title.replace(/'/g, "\\'")}', '${(v.videoUrl || '').replace(/'/g, "\\'")}', '${escapeHtml(v.title)}')">
-              <div class="thumb-screen">
-                <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
-                <span class="thumb-time">${v.duration || '02:00'}</span>
+          videoGrid.innerHTML = data.videos.map(v => {
+            const thumbUrl = (typeof getTpsVideoThumbnail === 'function') 
+              ? getTpsVideoThumbnail(v) 
+              : (v.poster || 'assets/thumbnails/hEXpDpmNIVk.jpg');
+            return `
+              <div class="video-thumb-card" onclick="openVideoModal('${v.title.replace(/'/g, "\\'")}', '${(v.videoUrl || '').replace(/'/g, "\\'")}', '${escapeHtml(v.title)}')">
+                <div class="thumb-screen">
+                  <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" class="thumb-bg-img" loading="lazy" onerror="this.src='assets/thumbnails/hEXpDpmNIVk.jpg'" />
+                  <div class="thumb-screen-overlay"></div>
+                  <div class="mini-play"><svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg></div>
+                  <span class="thumb-time">${v.duration || '02:00'}</span>
+                </div>
+                <div class="video-thumb-info">
+                  <strong>${v.title}</strong>
+                  <span>${v.subtitle || v.desc || 'Demonstração de precisão e velocidade'}</span>
+                </div>
               </div>
-              <div class="video-thumb-info">
-                <strong>${v.title}</strong>
-                <span>${v.subtitle || v.desc || 'Demonstração de precisão e velocidade'}</span>
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       }
     }

@@ -2559,6 +2559,10 @@
           textColor = '#10B981';
         }
 
+        const thumbUrl = (typeof getTpsVideoThumbnail === 'function') 
+          ? getTpsVideoThumbnail(s) 
+          : 'assets/thumbnails/hEXpDpmNIVk.jpg';
+
         const card = document.createElement('div');
         card.style.cssText = 'background: #111827; border: 1px solid var(--tps-border); border-radius: 12px; padding: 16px 20px; transition: border-color 0.2s;';
         card.onmouseenter = () => { card.style.borderColor = 'rgba(225, 25, 56, 0.4)'; };
@@ -2567,6 +2571,7 @@
         card.innerHTML = `
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 10px;">
+              <img src="${thumbUrl}" alt="Preview" style="width: 52px; height: 32px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0;" onerror="this.style.display='none'" />
               <span style="background: ${badgeColor}; color: ${textColor}; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">${sectionBadge}</span>
               <strong style="color: #ffffff; font-size: 14.5px;">${escapeHtml(s.label)}</strong>
             </div>

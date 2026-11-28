@@ -186,14 +186,14 @@ const DEFAULT_TPS_DATA = {
     }
   ],
   videoSlots: [
-    { id: "hero", label: "Topo / Hero (Showcase de Produção)", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Flatbed Cutter — 4K Speed Run" },
-    { id: "machine_tps2516", label: "Máquina: TPS-2516 Flatbed Cutter", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Demonstration & Test Cut" },
-    { id: "machine_tpsb130", label: "Máquina: TPS-B130 Letter Bender", url: "https://www.youtube.com/watch?v=ICYHOPTF7Ac", defaultTitle: "TPS-B130 Letter Bender in Action" },
-    { id: "machine_tpsaf3220", label: "Máquina: TPS-AF3220 Conveyor System", url: "https://www.youtube.com/watch?v=RQa0hvsg10s", defaultTitle: "TPS-AF3220 Continuous Conveyor Demo" },
-    { id: "tool_modular", label: "Cabeçotes Modulares (Tools Showcase)", url: "https://www.youtube.com/watch?v=668QHcUPkt4", defaultTitle: "Electric Oscillating Tool in Action" },
-    { id: "gallery_1", label: "Galeria de Vídeos — Card 1 (Acrílico / Router)", url: "https://www.youtube.com/watch?v=hEXpDpmNIVk", defaultTitle: "20mm Cast Acrylic Edge Milling" },
-    { id: "gallery_2", label: "Galeria de Vídeos — Card 2 (Embalagens / Cartão)", url: "https://www.youtube.com/watch?v=qtu6dGmeJA4", defaultTitle: "Corrugated Box Creasing & Cutting" },
-    { id: "gallery_3", label: "Galeria de Vídeos — Card 3 (Letras Corpóreas 3D)", url: "https://www.youtube.com/watch?v=ICYHOPTF7Ac", defaultTitle: "Automated Channel Letter Bending" }
+    { id: "hero", label: "Topo / Hero (Showcase de Produção)", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Flatbed Cutter — 4K Speed Run", poster: "assets/thumbnails/GMqbIyp5d2I.jpg" },
+    { id: "machine_tps2516", label: "Máquina: TPS-2516 Flatbed Cutter", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Demonstration & Test Cut", poster: "assets/thumbnails/GMqbIyp5d2I.jpg" },
+    { id: "machine_tpsb130", label: "Máquina: TPS-B130 Letter Bender", url: "https://www.youtube.com/watch?v=ICYHOPTF7Ac", defaultTitle: "TPS-B130 Letter Bender in Action", poster: "assets/thumbnails/ICYHOPTF7Ac.jpg" },
+    { id: "machine_tpsaf3220", label: "Máquina: TPS-AF3220 Conveyor System", url: "https://www.youtube.com/watch?v=RQa0hvsg10s", defaultTitle: "TPS-AF3220 Continuous Conveyor Demo", poster: "assets/thumbnails/RQa0hvsg10s.jpg" },
+    { id: "tool_modular", label: "Cabeçotes Modulares (Tools Showcase)", url: "https://www.youtube.com/watch?v=668QHcUPkt4", defaultTitle: "Electric Oscillating Tool in Action", poster: "assets/thumbnails/668QHcUPkt4.jpg" },
+    { id: "gallery_1", label: "Galeria de Vídeos — Card 1 (Acrílico / Router)", url: "https://www.youtube.com/watch?v=hEXpDpmNIVk", defaultTitle: "20mm Cast Acrylic Edge Milling", poster: "assets/thumbnails/hEXpDpmNIVk.jpg" },
+    { id: "gallery_2", label: "Galeria de Vídeos — Card 2 (Embalagens / Cartão)", url: "https://www.youtube.com/watch?v=qtu6dGmeJA4", defaultTitle: "Corrugated Box Creasing & Cutting", poster: "assets/thumbnails/qtu6dGmeJA4.jpg" },
+    { id: "gallery_3", label: "Galeria de Vídeos — Card 3 (Letras Corpóreas 3D)", url: "https://www.youtube.com/watch?v=ICYHOPTF7Ac", defaultTitle: "Automated Channel Letter Bending", poster: "assets/thumbnails/ICYHOPTF7Ac.jpg" }
   ],
   videos: [
     {
@@ -202,6 +202,7 @@ const DEFAULT_TPS_DATA = {
       subtitle: "High-RPM router spindle with polished crystal edges",
       duration: "01:45",
       videoUrl: "https://www.youtube.com/watch?v=hEXpDpmNIVk",
+      poster: "assets/thumbnails/hEXpDpmNIVk.jpg",
       featured: true
     },
     {
@@ -210,6 +211,7 @@ const DEFAULT_TPS_DATA = {
       subtitle: "EOT + Creasing Wheel prototyping in under 45 seconds",
       duration: "02:20",
       videoUrl: "https://www.youtube.com/watch?v=qtu6dGmeJA4",
+      poster: "assets/thumbnails/qtu6dGmeJA4.jpg",
       featured: true
     },
     {
@@ -218,6 +220,7 @@ const DEFAULT_TPS_DATA = {
       subtitle: "Precision stainless steel letter bending with zero weld gap",
       duration: "03:10",
       videoUrl: "https://www.youtube.com/watch?v=ICYHOPTF7Ac",
+      poster: "assets/thumbnails/ICYHOPTF7Ac.jpg",
       featured: true
     }
   ],
@@ -588,6 +591,45 @@ function deleteVideoSlot(slotId) {
   const data = getTpsData();
   data.videoSlots = data.videoSlots.filter(s => s.id !== slotId);
   saveTpsData(data);
+}
+
+// Global Video Thumbnail Resolver (Eliminates solid black screens)
+function getTpsVideoThumbnail(item) {
+  if (!item) return 'assets/thumbnails/hEXpDpmNIVk.jpg';
+  if (typeof item === 'object' && item.poster && item.poster.trim()) {
+    return item.poster.trim();
+  }
+  const url = (typeof item === 'string') ? item : (item.url || item.videoUrl || '');
+  const id = (typeof item === 'object') ? item.id : '';
+
+  if (url) {
+    const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    if (ytMatch && ytMatch[1]) {
+      const vid = ytMatch[1];
+      const known = ['hEXpDpmNIVk', 'qtu6dGmeJA4', 'ICYHOPTF7Ac', 'GMqbIyp5d2I', '668QHcUPkt4', 'RQa0hvsg10s'];
+      if (known.includes(vid)) {
+        return `assets/thumbnails/${vid}.jpg`;
+      }
+      return `https://img.youtube.com/vi/${vid}/hqdefault.jpg`;
+    }
+  }
+
+  const slotMap = {
+    'gallery_1': 'assets/thumbnails/hEXpDpmNIVk.jpg',
+    'gallery_2': 'assets/thumbnails/qtu6dGmeJA4.jpg',
+    'gallery_3': 'assets/thumbnails/ICYHOPTF7Ac.jpg',
+    'hero': 'assets/thumbnails/GMqbIyp5d2I.jpg',
+    'machine_tps2516': 'assets/thumbnails/GMqbIyp5d2I.jpg',
+    'machine_tpsb130': 'assets/thumbnails/ICYHOPTF7Ac.jpg',
+    'machine_tpsaf3220': 'assets/thumbnails/RQa0hvsg10s.jpg',
+    'tool_modular': 'assets/thumbnails/668QHcUPkt4.jpg',
+    'v-01': 'assets/thumbnails/hEXpDpmNIVk.jpg',
+    'v-02': 'assets/thumbnails/qtu6dGmeJA4.jpg',
+    'v-03': 'assets/thumbnails/ICYHOPTF7Ac.jpg'
+  };
+  if (id && slotMap[id]) return slotMap[id];
+
+  return 'assets/thumbnails/hEXpDpmNIVk.jpg';
 }
 
 // Settings Operations
