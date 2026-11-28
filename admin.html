@@ -516,6 +516,55 @@
     table.data-table tr:last-child td { border-bottom: none; }
     table.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
+    /* Lead Row (Email Client Style: Unread vs Read) */
+    tr.lead-row {
+      cursor: pointer;
+      transition: background 0.15s ease, border-left-color 0.15s ease;
+    }
+    tr.lead-row.unread {
+      background: rgba(255, 255, 255, 0.055) !important;
+      border-left: 3px solid #E11938;
+    }
+    tr.lead-row.unread td {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    tr.lead-row.unread:hover td {
+      background: rgba(255, 255, 255, 0.09) !important;
+    }
+    tr.lead-row.read {
+      background: transparent;
+      border-left: 3px solid transparent;
+    }
+    tr.lead-row.read td {
+      color: #9CA3AF;
+      font-weight: 400;
+    }
+    tr.lead-row.read:hover td {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+    .lead-unread-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #E11938;
+      box-shadow: 0 0 8px rgba(225, 25, 56, 0.7);
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .lead-read-indicator {
+      display: inline-flex;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
     /* Status Pills */
     .status-pill {
       display: inline-flex;
@@ -1150,13 +1199,12 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Data</th>
+                    <th style="width: 130px;">Data</th>
                     <th>Cliente / Empresa</th>
                     <th>E-mail</th>
                     <th>WhatsApp / Tel</th>
                     <th>Equipamento de Interesse</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Ação</th>
+                    <th style="text-align: right; width: 120px;">Ação</th>
                   </tr>
                 </thead>
                 <tbody id="dashboardRecentLeadsBody">
@@ -1327,9 +1375,8 @@
           <div class="controls-bar">
             <div class="filter-group">
               <button class="chip-btn active" onclick="filterLeadsByStatus('all', this)">Todos</button>
-              <button class="chip-btn" onclick="filterLeadsByStatus('novo', this)">Novos</button>
-              <button class="chip-btn" onclick="filterLeadsByStatus('contatado', this)">Em Atendimento</button>
-              <button class="chip-btn" onclick="filterLeadsByStatus('fechado', this)">Fechados</button>
+              <button class="chip-btn" onclick="filterLeadsByStatus('unread', this)">Por Ler</button>
+              <button class="chip-btn" onclick="filterLeadsByStatus('read', this)">Lidas</button>
             </div>
 
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -1351,14 +1398,13 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Data</th>
+                    <th style="width: 140px;">Data</th>
                     <th>Nome do Cliente</th>
                     <th>Empresa</th>
                     <th>Contatos</th>
                     <th>Equipamento & Materiais</th>
                     <th>Mensagem do Cliente</th>
-                    <th>Status</th>
-                    <th style="text-align: right;">Ações</th>
+                    <th style="text-align: right; width: 140px;">Ações</th>
                   </tr>
                 </thead>
                 <tbody id="leadsFullTableBody">
@@ -1935,6 +1981,80 @@
     </div>
   </div>
 
+  <!-- MODAL: DETALHES DO LEAD / RESPOSTA POR E-MAIL -->
+  <div class="modal-backdrop" id="leadDetailModal">
+    <div class="modal-box" style="max-width: 660px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <h3 id="leadDetailTitle">Detalhes do Lead / Cotação</h3>
+          <span id="leadDetailReadBadge" class="tag" style="font-size: 11px;">Por Ler</span>
+        </div>
+        <button class="modal-close" onclick="closeLeadDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- Header Info Card -->
+        <div style="background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); border-radius: 10px; padding: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div>
+              <h2 id="leadDetailClientName" style="font-size: 18px; font-weight: 700; color: #fff; margin: 0 0 4px 0;">-</h2>
+              <div id="leadDetailCompany" style="color: #9CA3AF; font-size: 13px;">-</div>
+            </div>
+            <div id="leadDetailDate" style="font-size: 12px; color: var(--tps-text-muted); background: rgba(255,255,255,0.04); padding: 4px 10px; border-radius: 6px;">-</div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top: 14px; gap: 12px;">
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--tps-text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 4px;">E-mail do Cliente</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <a id="leadDetailEmailLink" href="#" style="color: #38BDF8; font-weight: 600; font-size: 13.5px; text-decoration: underline;">-</a>
+                <button type="button" class="btn-action-icon" onclick="copyLeadEmail()" title="Copiar E-mail" style="padding: 4px;">📋</button>
+              </div>
+            </div>
+            <div>
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--tps-text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 4px;">WhatsApp / Telefone</span>
+              <div id="leadDetailPhoneBox">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment & Materials Card -->
+        <div style="background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); border-radius: 10px; padding: 16px;">
+          <div style="margin-bottom: 10px;">
+            <span style="font-size: 11px; text-transform: uppercase; color: var(--tps-text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 2px;">Equipamento Solicitado</span>
+            <div id="leadDetailEquipment" style="font-weight: 700; color: #fff; font-size: 14px;">-</div>
+          </div>
+          <div>
+            <span style="font-size: 11px; text-transform: uppercase; color: var(--tps-text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 2px;">Materiais a Cortar</span>
+            <div id="leadDetailMaterials" style="color: #D1D5DB; font-size: 13px;">-</div>
+          </div>
+        </div>
+
+        <!-- Message Box -->
+        <div>
+          <span style="font-size: 11px; text-transform: uppercase; color: var(--tps-text-muted); letter-spacing: 0.05em; display: block; margin-bottom: 6px;">Mensagem do Cliente</span>
+          <div id="leadDetailMessage" style="background: rgba(0,0,0,0.3); border: 1px solid var(--tps-border); border-radius: 8px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6; color: #E5E7EB; white-space: pre-wrap;">-</div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-primary" id="btnReplyLeadEmail" onclick="replyCurrentLeadEmail()" style="background: #E11938; display: inline-flex; align-items: center; gap: 6px;">
+            ✉️ <span>Responder por E-mail</span>
+          </button>
+          <button type="button" class="btn-secondary" id="btnToggleLeadRead" onclick="toggleCurrentLeadRead()" style="display: inline-flex; align-items: center; gap: 6px;">
+            <span id="btnToggleLeadReadIcon">📥</span> <span id="btnToggleLeadReadText">Marcar como Não Lida</span>
+          </button>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-action-icon danger" onclick="deleteCurrentLeadFromModal()" title="Excluir Lead" style="padding: 8px 12px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;">
+            🗑️ <span>Excluir</span>
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeLeadDetailModal()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Criar Novo Utilizador -->
   <div class="modal-backdrop" id="adminUserModal">
     <div class="modal-box" style="max-width: 480px;">
@@ -2115,9 +2235,9 @@
       document.getElementById('kpiVideosCount').textContent = `${activeVideosCount}/${slots.length}`;
       document.getElementById('kpiLeadsCount').textContent = data.leads.length;
 
-      const newLeadsCount = data.leads.filter(l => l.status === 'novo').length;
-      document.getElementById('kpiNewLeadsBadge').textContent = `${newLeadsCount} novos`;
-      document.getElementById('navBadgeLeads').textContent = newLeadsCount;
+      const unreadLeadsCount = data.leads.filter(l => !l.read).length;
+      document.getElementById('kpiNewLeadsBadge').textContent = `${unreadLeadsCount} por ler`;
+      document.getElementById('navBadgeLeads').textContent = unreadLeadsCount;
 
       // Settings Quick Overview
       document.getElementById('quickCompanyName').textContent = data.settings.companyName;
@@ -2143,30 +2263,39 @@
       const recent = leads.slice(0, 5);
 
       if (recent.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #6B7280; padding: 24px;">Nenhum lead registrado ainda.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #6B7280; padding: 24px;">Nenhum lead registrado ainda.</td></tr>';
         return;
       }
 
       recent.forEach(lead => {
+        const isUnread = !lead.read;
         const tr = document.createElement('tr');
+        tr.className = `lead-row ${isUnread ? 'unread' : 'read'}`;
+        tr.onclick = () => openLeadDetailModal(lead.id);
+
+        const indicator = isUnread 
+          ? `<span class="lead-unread-indicator" title="Por Ler"></span>` 
+          : `<span class="lead-read-indicator" title="Lida"></span>`;
+
         tr.innerHTML = `
-          <td><strong>${lead.date}</strong></td>
           <td>
-            <div style="font-weight: 600; color: #fff;">${escapeHtml(lead.name)}</div>
+            <div style="display: flex; align-items: center;">
+              ${indicator}
+              <strong style="${isUnread ? 'color: #fff; font-weight: 700;' : 'color: #9CA3AF; font-weight: 400;'}">${escapeHtml(lead.date)}</strong>
+            </div>
+          </td>
+          <td>
+            <div style="${isUnread ? 'font-weight: 700; color: #fff;' : 'font-weight: 500; color: #D1D5DB;'}">${escapeHtml(lead.name)}</div>
             <small style="color: #9CA3AF;">${escapeHtml(lead.company || '-')}</small>
           </td>
-          <td><a href="mailto:${escapeHtml(lead.email)}" style="color: #38BDF8;">${escapeHtml(lead.email)}</a></td>
-          <td>${lead.phone ? `<a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #34D399;">${escapeHtml(lead.phone)}</a>` : '-'}</td>
-          <td><span style="font-size: 12px; color: #E5E7EB;">${escapeHtml(lead.equipment)}</span></td>
-          <td>
-            <select onchange="handleLeadStatusChange('${lead.id}', this.value)" style="background: var(--tps-surface-elevated); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--tps-border);">
-              <option value="novo" ${lead.status === 'novo' ? 'selected' : ''}>🔴 Novo</option>
-              <option value="contatado" ${lead.status === 'contatado' ? 'selected' : ''}>🟡 Em Atendimento</option>
-              <option value="fechado" ${lead.status === 'fechado' ? 'selected' : ''}>🟢 Fechado</option>
-            </select>
-          </td>
-          <td style="text-align: right;">
-            <button class="btn-action-icon danger" onclick="handleDeleteLead('${lead.id}')" title="Excluir">
+          <td><a href="mailto:${escapeHtml(lead.email)}" onclick="event.stopPropagation()" style="color: #38BDF8;">${escapeHtml(lead.email)}</a></td>
+          <td>${lead.phone ? `<a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}" target="_blank" onclick="event.stopPropagation()" style="color: #34D399;">${escapeHtml(lead.phone)}</a>` : '-'}</td>
+          <td><span style="font-size: 12px; ${isUnread ? 'color: #fff; font-weight: 600;' : 'color: #E5E7EB;'}">${escapeHtml(lead.equipment)}</span></td>
+          <td style="text-align: right; white-space: nowrap;">
+            <button class="btn-action-icon" onclick="event.stopPropagation(); replyLeadEmail('${lead.id}')" title="Responder por E-mail" style="color: #38BDF8;">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </button>
+            <button class="btn-action-icon danger" onclick="event.stopPropagation(); handleDeleteLead('${lead.id}')" title="Excluir">
               <svg width="15" height="15" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
             </button>
           </td>
@@ -2522,7 +2651,7 @@
       });
     }
 
-    // Render Full Leads Table (CRM)
+    // Render Full Leads Table (CRM Mailbox Style)
     function renderLeadsTable(leads) {
       const tbody = document.getElementById('leadsFullTableBody');
       tbody.innerHTML = '';
@@ -2530,9 +2659,14 @@
       const query = (document.getElementById('leadSearchInput')?.value || '').toLowerCase();
       let filtered = leads;
 
-      if (currentLeadStatusFilter !== 'all') {
+      if (currentLeadStatusFilter === 'unread') {
+        filtered = filtered.filter(l => !l.read);
+      } else if (currentLeadStatusFilter === 'read') {
+        filtered = filtered.filter(l => !!l.read);
+      } else if (currentLeadStatusFilter !== 'all') {
         filtered = filtered.filter(l => l.status === currentLeadStatusFilter);
       }
+
       if (query) {
         filtered = filtered.filter(l =>
           (l.name && l.name.toLowerCase().includes(query)) ||
@@ -2544,42 +2678,226 @@
       }
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #6B7280; padding: 32px;">Nenhum lead encontrado com estes filtros.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #6B7280; padding: 32px;">Nenhum lead encontrado com estes filtros.</td></tr>';
         return;
       }
 
       filtered.forEach(lead => {
+        const isUnread = !lead.read;
         const tr = document.createElement('tr');
+        tr.className = `lead-row ${isUnread ? 'unread' : 'read'}`;
+        tr.onclick = () => openLeadDetailModal(lead.id);
+
+        const indicator = isUnread 
+          ? `<span class="lead-unread-indicator" title="Por Ler"></span>` 
+          : `<span class="lead-read-indicator" title="Lida"></span>`;
+
         tr.innerHTML = `
-          <td><strong>${lead.date}</strong></td>
-          <td><strong style="color: #fff;">${escapeHtml(lead.name)}</strong></td>
-          <td>${escapeHtml(lead.company || '-')}</td>
           <td>
-            <div><a href="mailto:${escapeHtml(lead.email)}" style="color: #38BDF8;">${escapeHtml(lead.email)}</a></div>
-            ${lead.phone ? `<div><a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #34D399; font-size: 11.5px;">💬 WhatsApp</a></div>` : ''}
+            <div style="display: flex; align-items: center;">
+              ${indicator}
+              <strong style="${isUnread ? 'color: #fff; font-weight: 700;' : 'color: #9CA3AF; font-weight: 400;'}">${escapeHtml(lead.date)}</strong>
+            </div>
           </td>
           <td>
-            <div style="font-weight: 600; color: #E5E7EB;">${escapeHtml(lead.equipment)}</div>
+            <div style="${isUnread ? 'font-weight: 700; color: #fff;' : 'font-weight: 500; color: #D1D5DB;'}">
+              ${escapeHtml(lead.name)}
+            </div>
+          </td>
+          <td>
+            <span style="${isUnread ? 'color: #E5E7EB;' : 'color: #9CA3AF;'}">${escapeHtml(lead.company || '-')}</span>
+          </td>
+          <td>
+            <div><a href="mailto:${escapeHtml(lead.email)}" onclick="event.stopPropagation()" style="color: #38BDF8; ${isUnread ? 'font-weight: 600;' : ''}">${escapeHtml(lead.email)}</a></div>
+            ${lead.phone ? `<div><a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}" target="_blank" onclick="event.stopPropagation()" style="color: #34D399; font-size: 11.5px;">💬 WhatsApp</a></div>` : ''}
+          </td>
+          <td>
+            <div style="${isUnread ? 'font-weight: 700; color: #fff;' : 'font-weight: 500; color: #D1D5DB;'}">${escapeHtml(lead.equipment)}</div>
             ${lead.materials ? `<small style="color: #9CA3AF;">Mat: ${escapeHtml(lead.materials)}</small>` : ''}
           </td>
-          <td style="max-width: 240px; font-size: 12px; color: #9CA3AF;">
+          <td style="max-width: 240px; font-size: 12px; color: ${isUnread ? '#E5E7EB' : '#9CA3AF'};">
             ${escapeHtml(lead.message || 'Sem mensagem adicional.')}
           </td>
-          <td>
-            <select onchange="handleLeadStatusChange('${lead.id}', this.value)" style="background: var(--tps-surface-elevated); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--tps-border);">
-              <option value="novo" ${lead.status === 'novo' ? 'selected' : ''}>🔴 Novo</option>
-              <option value="contatado" ${lead.status === 'contatado' ? 'selected' : ''}>🟡 Em Atendimento</option>
-              <option value="fechado" ${lead.status === 'fechado' ? 'selected' : ''}>🟢 Fechado / Venda</option>
-            </select>
-          </td>
-          <td style="text-align: right;">
-            <button class="btn-action-icon danger" onclick="handleDeleteLead('${lead.id}')" title="Excluir Lead">
-              <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          <td style="text-align: right; white-space: nowrap;">
+            <button class="btn-action-icon" onclick="event.stopPropagation(); replyLeadEmail('${lead.id}')" title="Responder por E-mail" style="color: #38BDF8;">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </button>
+            <button class="btn-action-icon" onclick="event.stopPropagation(); toggleLeadRead('${lead.id}')" title="${isUnread ? 'Marcar como Lida' : 'Marcar como Não Lida'}">
+              ${isUnread ? '✓' : '📥'}
+            </button>
+            <button class="btn-action-icon danger" onclick="event.stopPropagation(); handleDeleteLead('${lead.id}')" title="Excluir Lead">
+              <svg width="15" height="15" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
             </button>
           </td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    // Lead Inspection Modal & Operations
+    let currentInspectedLeadId = null;
+
+    function openLeadDetailModal(leadId) {
+      const data = getTpsData();
+      const lead = (data.leads || []).find(l => l.id === leadId);
+      if (!lead) return;
+
+      currentInspectedLeadId = leadId;
+
+      // Automatically mark as read when inspected
+      if (!lead.read) {
+        markTpsLeadRead(leadId, true);
+        lead.read = true;
+        renderAllViews();
+      }
+
+      document.getElementById('leadDetailClientName').textContent = lead.name || '-';
+      document.getElementById('leadDetailCompany').textContent = lead.company || 'Empresa não informada';
+      document.getElementById('leadDetailDate').textContent = lead.date || '-';
+
+      const emailLink = document.getElementById('leadDetailEmailLink');
+      if (lead.email) {
+        emailLink.textContent = lead.email;
+        emailLink.href = `mailto:${lead.email}`;
+      } else {
+        emailLink.textContent = 'Não informado';
+        emailLink.removeAttribute('href');
+      }
+
+      const phoneBox = document.getElementById('leadDetailPhoneBox');
+      if (lead.phone) {
+        const cleanPhone = lead.phone.replace(/[^0-9]/g, '');
+        phoneBox.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <strong style="color: #fff; font-size: 13.5px;">${escapeHtml(lead.phone)}</strong>
+            <a href="https://wa.me/${cleanPhone}" target="_blank" class="tag" style="background: rgba(16,185,129,0.15); color: #34D399; font-size: 11px; text-decoration: none;">💬 WhatsApp</a>
+          </div>
+        `;
+      } else {
+        phoneBox.innerHTML = '<span style="color: #6B7280; font-size: 13px;">Não informado</span>';
+      }
+
+      document.getElementById('leadDetailEquipment').textContent = lead.equipment || 'Não especificado';
+      document.getElementById('leadDetailMaterials').textContent = lead.materials || 'Nenhum material especificado';
+      document.getElementById('leadDetailMessage').textContent = lead.message || 'Sem mensagem ou observações adicionais.';
+
+      updateLeadDetailReadStateUI(lead.read);
+
+      const modal = document.getElementById('leadDetailModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function updateLeadDetailReadStateUI(isRead) {
+      const badge = document.getElementById('leadDetailReadBadge');
+      const btnText = document.getElementById('btnToggleLeadReadText');
+      const btnIcon = document.getElementById('btnToggleLeadReadIcon');
+
+      if (isRead) {
+        if (badge) {
+          badge.textContent = '✓ Lida';
+          badge.style.background = 'rgba(255,255,255,0.08)';
+          badge.style.color = '#9CA3AF';
+          badge.style.border = '1px solid rgba(255,255,255,0.12)';
+        }
+        if (btnText) btnText.textContent = 'Marcar como Não Lida';
+        if (btnIcon) btnIcon.textContent = '📥';
+      } else {
+        if (badge) {
+          badge.textContent = '● Por Ler';
+          badge.style.background = 'rgba(225,25,56,0.15)';
+          badge.style.color = '#FF4D6A';
+          badge.style.border = '1px solid rgba(225,25,56,0.3)';
+        }
+        if (btnText) btnText.textContent = 'Marcar como Lida';
+        if (btnIcon) btnIcon.textContent = '✓';
+      }
+    }
+
+    function closeLeadDetailModal() {
+      const modal = document.getElementById('leadDetailModal');
+      if (modal) modal.classList.remove('open');
+      currentInspectedLeadId = null;
+    }
+
+    function replyLeadEmail(leadId) {
+      const data = getTpsData();
+      const lead = (data.leads || []).find(l => l.id === leadId);
+      if (!lead || !lead.email) {
+        showToast("E-mail do cliente não disponível.", "error");
+        return;
+      }
+      const subject = encodeURIComponent(`Re: TPS Technology - Quote & Inquiry (${lead.equipment || 'Equipment'})`);
+      const body = encodeURIComponent(
+`Dear ${lead.name || 'Valued Customer'},
+
+Thank you for contacting Hangzhou TPS Technology Co., Ltd. We have received your inquiry regarding our ${lead.equipment || 'digital cutting equipment'}.
+
+Summary of your request:
+- Equipment: ${lead.equipment || 'Not specified'}
+- Materials to process: ${lead.materials || 'Not specified'}
+- Reference: Inquiry received on ${lead.date || ''}
+
+We would be pleased to provide you with comprehensive technical specifications, demonstration videos, and a customized quotation.
+
+Best regards,
+Sales & Engineering Team
+Hangzhou TPS Technology Co., Ltd.
+E-mail: ${data.settings.email || 'info@tps-tech.com'}
+Website: https://tps-tech.com`
+      );
+      window.open(`mailto:${lead.email}?subject=${subject}&body=${body}`, '_blank');
+      // Also automatically mark as read
+      if (!lead.read) {
+        markTpsLeadRead(leadId, true);
+        renderAllViews();
+      }
+    }
+
+    function replyCurrentLeadEmail() {
+      if (currentInspectedLeadId) {
+        replyLeadEmail(currentInspectedLeadId);
+      }
+    }
+
+    function toggleCurrentLeadRead() {
+      if (!currentInspectedLeadId) return;
+      const updated = toggleTpsLeadRead(currentInspectedLeadId);
+      if (updated) {
+        updateLeadDetailReadStateUI(updated.read);
+        showToast(updated.read ? "Lead marcado como lido." : "Lead marcado como por ler.", "info");
+        renderAllViews();
+      }
+    }
+
+    function toggleLeadRead(leadId) {
+      const updated = toggleTpsLeadRead(leadId);
+      if (updated) {
+        showToast(updated.read ? "Lead marcado como lido." : "Lead marcado como por ler.", "info");
+        renderAllViews();
+      }
+    }
+
+    function deleteCurrentLeadFromModal() {
+      if (!currentInspectedLeadId) return;
+      if (confirm("Tem certeza que deseja excluir este lead?")) {
+        deleteTpsLead(currentInspectedLeadId);
+        closeLeadDetailModal();
+        showToast("Lead removido com sucesso.", "success");
+        renderAllViews();
+      }
+    }
+
+    function copyLeadEmail() {
+      if (!currentInspectedLeadId) return;
+      const data = getTpsData();
+      const lead = (data.leads || []).find(l => l.id === currentInspectedLeadId);
+      if (lead && lead.email) {
+        navigator.clipboard.writeText(lead.email).then(() => {
+          showToast("E-mail copiado para a área de transferência!", "success");
+        }).catch(() => {
+          showToast("Não foi possível copiar o e-mail.", "error");
+        });
+      }
     }
 
     function handleLeadStatusChange(leadId, newStatus) {
@@ -2613,9 +2931,9 @@
         showToast("Não há leads para exportar.", "error");
         return;
       }
-      let csv = "Date,Name,Company,Email,Phone,Equipment,Materials,Message,Status\n";
+      let csv = "Date,Name,Company,Email,Phone,Equipment,Materials,Message,State\n";
       data.leads.forEach(l => {
-        csv += `"${l.date}","${(l.name||'').replace(/"/g, '""')}","${(l.company||'').replace(/"/g, '""')}","${(l.email||'')}","${(l.phone||'')}","${(l.equipment||'').replace(/"/g, '""')}","${(l.materials||'').replace(/"/g, '""')}","${(l.message||'').replace(/"/g, '""')}","${l.status}"\n`;
+        csv += `"${l.date}","${(l.name||'').replace(/"/g, '""')}","${(l.company||'').replace(/"/g, '""')}","${(l.email||'')}","${(l.phone||'')}","${(l.equipment||'').replace(/"/g, '""')}","${(l.materials||'').replace(/"/g, '""')}","${(l.message||'').replace(/"/g, '""')}","${l.read ? 'Lida / Read' : 'Por Ler / Unread'}"\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);

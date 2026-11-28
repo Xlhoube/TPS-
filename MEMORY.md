@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.4.0
+- **Versão:** v0.5.0
 - **Data de Início:** 2026-11-28
 
 ---
@@ -40,6 +40,14 @@
   - Modal dedicado para alteração de palavras-passe de utilizadores específicos e campo de alteração rápida da sessão atual.
   - Salvaguardas de integridade: impossibilidade de remover o único administrador do sistema ou o utilizador com sessão iniciada.
   - Tradução integral (EN / 中文) de todos os elementos e mensagens associados em `admin-i18n.js`.
+- `[2026-11-28]`: Implementação do sistema de caixa de correio para Leads & Orçamentos (CRM):
+  - Remoção da coluna e seletor de "Status" da tabela de leads e da tabela de resumo da visão geral.
+  - Estilização visual inspirada em clientes de e-mail (Gmail/Outlook): leads não lidos (Por Ler) com fundo mais claro, texto em negrito, destaque vermelho na borda e ponto indicador luminoso; leads lidos com fundo escuro, texto atenuado e peso normal.
+  - Abertura de modal detalhado de inspeção (`#leadDetailModal`) ao clicar em qualquer ponto da linha da tabela, marcando o lead automaticamente como lido.
+  - Ação de resposta direta por e-mail via `mailto:` com assunto e corpo pré-preenchidos com os dados da máquina e materiais solicitados.
+  - Ação de alternar leitura ("Marcar como Não Lida" / "Marcar como Lida") e exclusão rápida.
+  - Filtros atualizados na barra de controlo: "Todos", "Por Ler" e "Lidas".
+  - Internacionalização integral (EN / 中文) de todos os novos estados e ações em `admin-i18n.js`.
 
 ---
 

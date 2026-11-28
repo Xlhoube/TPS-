@@ -234,6 +234,7 @@ const DEFAULT_TPS_DATA = {
       date: "Hoje, 10:14",
       timestamp: Date.now() - 3600000 * 2,
       status: "novo",
+      read: false,
       notes: "Prioridade alta. Ligar via WhatsApp."
     },
     {
@@ -248,6 +249,7 @@ const DEFAULT_TPS_DATA = {
       date: "Ontem, 16:30",
       timestamp: Date.now() - 3600000 * 26,
       status: "contatado",
+      read: true,
       notes: "Enviado catálogo técnico em alemão."
     },
     {
@@ -262,6 +264,7 @@ const DEFAULT_TPS_DATA = {
       date: "12 Nov 2026",
       timestamp: Date.now() - 3600000 * 68,
       status: "fechado",
+      read: true,
       notes: "Proposta aceita e contrato em validação."
     }
   ]
@@ -315,6 +318,13 @@ function getTpsData() {
         }
       });
     }
+    if (data.leads && Array.isArray(data.leads)) {
+      data.leads.forEach(l => {
+        if (typeof l.read !== 'boolean') {
+          l.read = (l.status !== 'novo');
+        }
+      });
+    }
     return data;
   } catch (e) {
     console.error("Error reading TPS Data from localStorage", e);
@@ -357,6 +367,7 @@ function addTpsLead(lead) {
     date: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
     timestamp: Date.now(),
     status: 'novo',
+    read: false,
     notes: ''
   };
   data.leads.unshift(newLead);
@@ -371,6 +382,28 @@ function updateTpsLead(id, updates) {
     data.leads[idx] = Object.assign({}, data.leads[idx], updates);
     saveTpsData(data);
     return data.leads[idx];
+  }
+  return null;
+}
+
+function markTpsLeadRead(id, isRead = true) {
+  const data = getTpsData();
+  const lead = data.leads.find(l => l.id === id);
+  if (lead) {
+    lead.read = !!isRead;
+    saveTpsData(data);
+    return lead;
+  }
+  return null;
+}
+
+function toggleTpsLeadRead(id) {
+  const data = getTpsData();
+  const lead = data.leads.find(l => l.id === id);
+  if (lead) {
+    lead.read = !lead.read;
+    saveTpsData(data);
+    return lead;
   }
   return null;
 }
