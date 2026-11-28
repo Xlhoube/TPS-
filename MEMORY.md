@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.5.4
+- **Versão:** v0.6.0
 - **Data de Início:** 2026-11-28
 
 ---
@@ -71,6 +71,11 @@
   - Adição de fecho automático de modais ao clicar no fundo escuro (*backdrop*) ou pressionar a tecla `Escape`.
   - Implementação de upload rápido de fotos diretamente nos cartões de cabeçotes (`renderToolsCards`), espelhando a funcionalidade existente para as máquinas.
   - Adição de pré-visualização de fotos e resposta visual suave ao alternar ferramentas no catálogo interativo da página principal (`index.html`).
+- `[2026-11-28]`: Implementação do Configurador Interativo de Equipamentos ("Configurar Equipamento") em `index.html` (v0.6.0):
+  - Adição de modal dedicado (`#configuratorModal`) com corpo rolável (`.cfg-body`) e rodapé fixo (`.cfg-footer`).
+  - Seleção dinâmica da plataforma de máquina (a partir de `getTpsData().machines`), dimensões de mesa (`1600 × 2500 mm` até `Custom Size`), cabeçotes modulares em multi-seleção e opções de automação/acessórios.
+  - Resumo em tempo real e transferência direta da configuração para o formulário de pedido de orçamento (`#contact`), com pré-preenchimento de `#inqEquipment`, `#inqMaterials` e `#inqMessage`.
+  - Botões de acesso na secção Hero (`hero_cta_config`) e em cada cartão de máquina (`.eq-card-actions`), com suporte multilíngue (EN / PT / ES).
 
 ---
 

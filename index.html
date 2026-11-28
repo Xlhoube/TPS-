@@ -1434,6 +1434,184 @@
       .floating-shortcuts { display: none; }
     }
 
+    /* EQUIPMENT CONFIGURATOR MODAL */
+    .cfg-modal-box {
+      background: var(--tps-surface);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88);
+    }
+    .cfg-header {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--tps-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+      background: #14171B;
+    }
+    .cfg-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .cfg-header p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--tps-text-muted);
+    }
+    .cfg-close-btn {
+      color: #9CA3AF;
+      font-size: 22px;
+      line-height: 1;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .cfg-close-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .cfg-body {
+      padding: 24px 26px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+    .cfg-body::-webkit-scrollbar { width: 6px; }
+    .cfg-body::-webkit-scrollbar-track { background: transparent; }
+    .cfg-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 6px; }
+    .cfg-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #E5E7EB;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cfg-section-title span {
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--tps-text-muted);
+    }
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .cfg-option-card {
+      background: var(--tps-surface-elevated);
+      border: 1px solid var(--tps-border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cfg-option-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: #232830;
+    }
+    .cfg-option-card.selected {
+      border-color: var(--tps-red);
+      background: linear-gradient(135deg, rgba(225, 25, 56, 0.16) 0%, rgba(28, 32, 38, 0.95) 100%);
+      box-shadow: 0 0 0 1px rgba(225, 25, 56, 0.4);
+    }
+    .cfg-option-card strong {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .cfg-option-card small {
+      font-size: 11.5px;
+      color: var(--tps-text-muted);
+      line-height: 1.35;
+    }
+    .cfg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .cfg-chip {
+      background: var(--tps-surface-elevated);
+      border: 1px solid var(--tps-border);
+      color: #D1D5DB;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cfg-chip:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+    .cfg-chip.selected {
+      background: rgba(225, 25, 56, 0.18);
+      border-color: var(--tps-red);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(225, 25, 56, 0.2);
+    }
+    .cfg-summary-box {
+      background: #0B0E14;
+      border: 1px solid var(--tps-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 18px;
+    }
+    .cfg-summary-item small {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--tps-text-muted);
+      margin-bottom: 3px;
+    }
+    .cfg-summary-item strong {
+      font-size: 13px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .cfg-footer {
+      padding: 16px 26px;
+      border-top: 1px solid var(--tps-border);
+      background: #0F1114;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .cfg-summary-box { grid-template-columns: 1fr; }
+      .cfg-grid { grid-template-columns: 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -1553,6 +1731,7 @@
 
         <div class="hero-actions">
           <a href="#equipment" class="btn btn-glow" data-i18n="hero_cta_1">Explore Machinery</a>
+          <button type="button" onclick="openConfiguratorModal()" class="btn btn-glass" data-i18n="hero_cta_config">⚙️ Configure Equipment</button>
         </div>
       </div>
 
@@ -2344,6 +2523,69 @@
       </div>
     </div>
   </div>
+
+  <!-- EQUIPMENT CONFIGURATOR MODAL -->
+  <div id="configuratorModal" class="modal-overlay" onclick="closeConfiguratorModal(event)">
+    <div class="cfg-modal-box" onclick="event.stopPropagation()">
+      <div class="cfg-header">
+        <div>
+          <h3>Configure Your TPS Equipment</h3>
+          <p>Select your machine platform, working area, modular heads, and automation options.</p>
+        </div>
+        <button type="button" class="cfg-close-btn" onclick="closeConfiguratorModal()" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="cfg-body" id="cfgModalBody">
+        <div>
+          <div class="cfg-section-title">1. Machine Platform <span>Select 1</span></div>
+          <div class="cfg-grid" id="cfgMachineList"></div>
+        </div>
+
+        <div>
+          <div class="cfg-section-title">2. Working Area / Table Size <span>Select 1</span></div>
+          <div class="cfg-chips" id="cfgBedSizeList"></div>
+        </div>
+
+        <div>
+          <div class="cfg-section-title">3. Modular Cutting Heads <span>Multi-select</span></div>
+          <div class="cfg-grid" id="cfgToolsList"></div>
+        </div>
+
+        <div>
+          <div class="cfg-section-title">4. Automation &amp; Add-ons <span>Optional</span></div>
+          <div class="cfg-chips" id="cfgAddonsList"></div>
+        </div>
+
+        <div>
+          <div class="cfg-section-title">5. Configuration Summary</div>
+          <div class="cfg-summary-box" id="cfgSummaryBox">
+            <div class="cfg-summary-item">
+              <small>Machine Model</small>
+              <strong id="cfgSumModel">-</strong>
+            </div>
+            <div class="cfg-summary-item">
+              <small>Working Area</small>
+              <strong id="cfgSumSize">-</strong>
+            </div>
+            <div class="cfg-summary-item">
+              <small>Modular Heads</small>
+              <strong id="cfgSumTools">None selected</strong>
+            </div>
+            <div class="cfg-summary-item">
+              <small>Automation &amp; Add-ons</small>
+              <strong id="cfgSumAddons">Standard</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cfg-footer">
+        <button type="button" class="btn btn-glass btn-sm" onclick="closeConfiguratorModal()">Cancel</button>
+        <button type="button" class="btn btn-glow btn-sm" onclick="applyConfiguratorToQuote()">Request Quote for this Configuration</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TPS Video Storage & Shared Dynamic Data Layer -->
   <script src="video-storage.js"></script>
   <script src="data.js"></script>
@@ -2610,6 +2852,7 @@
                 </div>
                 <div class="eq-card-actions">
                   <button onclick="openVideoModal('${machSlotId}', '${(m.videoUrl || '').replace(/'/g, "\\'")}', '${escapeHtml(model)}')" class="btn btn-glass btn-sm">Watch Video</button>
+                  <button type="button" onclick="openConfiguratorModal('${escapeHtml(model)}')" class="btn btn-glass btn-sm">Configure</button>
                   <a href="#contact" class="btn btn-glow btn-sm" onclick="prefillInquiryEquipment('${escapeHtml(model)}')">Request Quote</a>
                 </div>
               </div>
@@ -2813,8 +3056,221 @@
     window.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeVideoModalDirect();
+        closeConfiguratorModal();
       }
     });
+
+    // EQUIPMENT CONFIGURATOR LOGIC
+    const CFG_BED_SIZES = [
+      '1600 × 2500 mm',
+      '2500 × 1600 mm',
+      '3000 × 2000 mm',
+      '3200 × 2200 mm',
+      'Custom Size'
+    ];
+    const CFG_ADDONS = [
+      'Auto Conveyor Feeding',
+      '9kW Vacuum Pump',
+      'Auto Tool Calibration',
+      'Safety Light Curtain',
+      'Automatic Tool Changer'
+    ];
+    const cfgState = {
+      model: '',
+      bedSize: '2500 × 1600 mm',
+      tools: [],
+      addons: []
+    };
+
+    function getConfiguratorMachines() {
+      const data = (typeof getTpsData === 'function') ? getTpsData() : null;
+      if (data && Array.isArray(data.machines) && data.machines.length > 0) {
+        return data.machines;
+      }
+      return [
+        { model: 'TPS-2516 Flatbed Digital Cutter', sub: '2500 × 1600 mm' },
+        { model: 'TPS-B130 Channel Letter Bender', sub: 'Automated 3D Bending' },
+        { model: 'TPS-AF3220 Automated Conveyor System', sub: '3200 × 2200 mm' }
+      ];
+    }
+
+    function getConfiguratorTools() {
+      const data = (typeof getTpsData === 'function') ? getTpsData() : null;
+      if (data && Array.isArray(data.tools) && data.tools.length > 0) {
+        return data.tools;
+      }
+      return (typeof toolsData !== 'undefined' && Array.isArray(toolsData)) ? toolsData : [];
+    }
+
+    function openConfiguratorModal(preselectedModel) {
+      const machines = getConfiguratorMachines();
+      const tools = getConfiguratorTools();
+
+      if (preselectedModel) {
+        const match = machines.find(m => {
+          const name = m.model || m.name || '';
+          return name.toLowerCase() === preselectedModel.toLowerCase() || name.toLowerCase().includes(preselectedModel.toLowerCase());
+        });
+        cfgState.model = match ? (match.model || match.name) : preselectedModel;
+      } else if (!cfgState.model && machines.length > 0) {
+        cfgState.model = machines[0].model || machines[0].name || 'TPS-2516 Flatbed Digital Cutter';
+      }
+
+      if (cfgState.tools.length === 0 && tools.length > 0) {
+        cfgState.tools = [tools[0].title];
+      }
+
+      renderConfiguratorOptions();
+      updateCfgSummary();
+
+      const modal = document.getElementById('configuratorModal');
+      if (modal) {
+        modal.classList.add('open');
+        const body = document.getElementById('cfgModalBody');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
+    function closeConfiguratorModal(event) {
+      if (event && event.target && event.target.id !== 'configuratorModal') return;
+      const modal = document.getElementById('configuratorModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function renderConfiguratorOptions() {
+      const machines = getConfiguratorMachines();
+      const tools = getConfiguratorTools();
+
+      const machineList = document.getElementById('cfgMachineList');
+      if (machineList) {
+        machineList.innerHTML = machines.map(m => {
+          const name = m.model || m.name || 'TPS Machine';
+          const desc = m.sub || m.title || 'Industrial Cutting System';
+          const isSelected = cfgState.model === name;
+          return `
+            <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" onclick="selectCfgMachine('${escapeHtml(name)}')">
+              <strong>${escapeHtml(name)}</strong>
+              <small>${escapeHtml(desc)}</small>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const bedList = document.getElementById('cfgBedSizeList');
+      if (bedList) {
+        bedList.innerHTML = CFG_BED_SIZES.map(size => {
+          const isSelected = cfgState.bedSize === size;
+          return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="selectCfgBedSize('${escapeHtml(size)}')">${escapeHtml(size)}</button>`;
+        }).join('');
+      }
+
+      const toolsList = document.getElementById('cfgToolsList');
+      if (toolsList) {
+        toolsList.innerHTML = tools.map(t => {
+          const title = t.title || t.badge || 'Cutting Head';
+          const tag = t.tag || t.badge || 'Modular Tool';
+          const isSelected = cfgState.tools.includes(title);
+          return `
+            <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" onclick="toggleCfgTool('${escapeHtml(title)}')">
+              <strong>${escapeHtml(title)}</strong>
+              <small>${escapeHtml(tag)}</small>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const addonsList = document.getElementById('cfgAddonsList');
+      if (addonsList) {
+        addonsList.innerHTML = CFG_ADDONS.map(addon => {
+          const isSelected = cfgState.addons.includes(addon);
+          return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="toggleCfgAddon('${escapeHtml(addon)}')">${escapeHtml(addon)}</button>`;
+        }).join('');
+      }
+    }
+
+    function selectCfgMachine(model) {
+      cfgState.model = model;
+      renderConfiguratorOptions();
+      updateCfgSummary();
+    }
+
+    function selectCfgBedSize(size) {
+      cfgState.bedSize = size;
+      renderConfiguratorOptions();
+      updateCfgSummary();
+    }
+
+    function toggleCfgTool(title) {
+      const idx = cfgState.tools.indexOf(title);
+      if (idx === -1) {
+        cfgState.tools.push(title);
+      } else {
+        cfgState.tools.splice(idx, 1);
+      }
+      renderConfiguratorOptions();
+      updateCfgSummary();
+    }
+
+    function toggleCfgAddon(addon) {
+      const idx = cfgState.addons.indexOf(addon);
+      if (idx === -1) {
+        cfgState.addons.push(addon);
+      } else {
+        cfgState.addons.splice(idx, 1);
+      }
+      renderConfiguratorOptions();
+      updateCfgSummary();
+    }
+
+    function updateCfgSummary() {
+      const elModel = document.getElementById('cfgSumModel');
+      const elSize = document.getElementById('cfgSumSize');
+      const elTools = document.getElementById('cfgSumTools');
+      const elAddons = document.getElementById('cfgSumAddons');
+
+      if (elModel) elModel.textContent = cfgState.model || '-';
+      if (elSize) elSize.textContent = cfgState.bedSize || '-';
+      if (elTools) elTools.textContent = cfgState.tools.length > 0 ? cfgState.tools.join(', ') : 'None selected';
+      if (elAddons) elAddons.textContent = cfgState.addons.length > 0 ? cfgState.addons.join(', ') : 'Standard Package';
+    }
+
+    function applyConfiguratorToQuote() {
+      if (cfgState.model) {
+        prefillInquiryEquipment(cfgState.model);
+      }
+
+      const matInput = document.getElementById('inqMaterials');
+      if (matInput && !matInput.value.trim() && cfgState.tools.length > 0) {
+        matInput.value = `Configured with: ${cfgState.tools.join(', ')}`;
+      }
+
+      const msgInput = document.getElementById('inqMessage');
+      if (msgInput) {
+        const lines = [
+          '[Custom Equipment Configuration]',
+          `• Machine Model: ${cfgState.model || 'N/A'}`,
+          `• Working Area: ${cfgState.bedSize || 'Standard'}`,
+          `• Modular Heads: ${cfgState.tools.length > 0 ? cfgState.tools.join(', ') : 'Standard'}`,
+          `• Automation & Add-ons: ${cfgState.addons.length > 0 ? cfgState.addons.join(', ') : 'Standard Package'}`
+        ];
+        msgInput.value = lines.join('\n');
+      }
+
+      closeConfiguratorModal();
+
+      const contactSection = document.getElementById('contact');
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      setTimeout(() => {
+        const nameInput = document.getElementById('inqName');
+        if (nameInput) nameInput.focus();
+      }, 400);
+
+      if (typeof showPublicToast === 'function') {
+        showPublicToast('Configuration applied to your quote request!', 'success');
+      }
+    }
 
     const translations = {
       en: {
@@ -2823,7 +3279,7 @@
         btn_quote: "Get a Quote", hero_badge: "Next-Gen Industrial Cutting Automation",
         hero_title_1: "The Ultimate", hero_title_2: "Digital Cutting Power",
         hero_desc: "Redesigning production models with ultra-fast robotic flatbed cutters, modular multi-tool heads, and smart CCD vision for signage, packaging, textiles, and composites.",
-        hero_cta_1: "Explore Machinery", hero_cta_2: "Watch 4K Machine Demo",
+        hero_cta_1: "Explore Machinery", hero_cta_2: "Watch 4K Machine Demo", hero_cta_config: "⚙️ Configure Equipment",
         stat_speed: "Max Speed", stat_precision: "Precision",
         ribbon_countries: "Countries & Territories Deployed", ribbon_speed: "Industry-Leading Acceleration & Speed",
         ribbon_tools: "Modular Cutting & Routing Heads", ribbon_service: "Continuous Industrial Reliability",
@@ -2850,7 +3306,7 @@
         btn_quote: "Pedir Orçamento", hero_badge: "Automação Industrial de Corte de Nova Geração",
         hero_title_1: "O Poder Máximo do", hero_title_2: "Corte Digital Robótico",
         hero_desc: "Reinvente a sua produção com mesas de corte robóticas de alta velocidade, cabeças modulares multiferramenta e visão CCD inteligente para sinalética, embalagem, têxtil e compósitos.",
-        hero_cta_1: "Explorar Máquinas", hero_cta_2: "Ver Demo em Vídeo 4K",
+        hero_cta_1: "Explorar Máquinas", hero_cta_2: "Ver Demo em Vídeo 4K", hero_cta_config: "⚙️ Configurar Equipamento",
         stat_speed: "Velocidade Máx.", stat_precision: "Precisão",
         ribbon_countries: "Países e Regiões com Máquinas TPS", ribbon_speed: "Velocidade e Aceleração de Topo",
         ribbon_tools: "Cabeças de Corte e Fresa Modulares", ribbon_service: "Confiabilidade Industrial Contínua",
@@ -2877,7 +3333,7 @@
         btn_quote: "Pedir Presupuesto", hero_badge: "Automatización de Corte de Nueva Generación",
         hero_title_1: "La Máxima Potencia en", hero_title_2: "Corte Digital Robótico",
         hero_desc: "Revolucione su producción con mesas de corte ultrarrápidas, cabezales multieherramienta modulares y visión inteligente CCD para rotulación, embalaje, textil y composites.",
-        hero_cta_1: "Explorar Maquinaria", hero_cta_2: "Ver Vídeo Demo 4K",
+        hero_cta_1: "Explorar Maquinaria", hero_cta_2: "Ver Vídeo Demo 4K", hero_cta_config: "⚙️ Configurar Equipo",
         stat_speed: "Velocidad Máx.", stat_precision: "Precisión",
         ribbon_countries: "Países con Instalaciones TPS", ribbon_speed: "Aceleración y Velocidad Líder",
         ribbon_tools: "Cabezales Modulares de Corte y Fresa", ribbon_service: "Fiabilidad Industrial Continua",
