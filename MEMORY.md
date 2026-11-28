@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.6.2
+- **Versão:** v0.6.3
 - **Data de Início:** 2026-11-28
 
 ---
@@ -84,6 +84,10 @@
   - Alteração da prioridade em `translate()` para verificar correspondências exatas em `LOOKUP` (`LOOKUP[noTrail]` e `LOOKUP[core]`) antes de aplicar regex genéricos (`applyPatterns`), eliminando casos em que `Ex: ...` mantinha texto em português após converter apenas `Ex:` para `e.g.`.
   - Separação de `SKIP_ATTR_TAGS` e `SKIP_TAGS` em `walk()`/`processAttrs()` para traduzir atributos `placeholder` em elementos `<textarea>` mantendo o texto inserido intocado.
   - Adição de 9 entradas em falta em `DICT` para placeholders e títulos de formulários/utilizadores/categorias.
+- `[2026-11-28]`: Redesenho corporativo do cartão de apresentação no Hero (`index.html`) para estética profissional B2B (v0.6.3):
+  - Remoção da camada de simulação *sci-fi* (`.cutting-simulation`, `.simulation-crosshair`, `.simulation-beam`) e respetivas animações CSS.
+  - Substituição do cabeçalho com ícone de raio e crachá `SYSTEM READY` por `Featured Equipment` e etiqueta neutra `HD Demo`.
+  - Atualização da sobreposição de vídeo (`Digital Flatbed Cutting`, `Watch Demo`) e simplificação de `7.5 kW Matrix` para `7.5 kW`.
 
 ---
 

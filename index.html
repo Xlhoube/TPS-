@@ -334,41 +334,6 @@
     .video-viewport:hover {
       border-color: rgba(225, 25, 56, 0.5);
     }
-    .cutting-simulation {
-      position: absolute;
-      inset: 0;
-      background: 
-        radial-gradient(circle at 60% 45%, rgba(225, 25, 56, 0.28) 0%, rgba(14, 16, 20, 0.6) 75%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 10px);
-    }
-    .simulation-crosshair {
-      position: absolute;
-      width: 140px;
-      height: 140px;
-      border: 1px dashed rgba(225, 25, 56, 0.5);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: rotateCrosshair 20s linear infinite;
-    }
-    @keyframes rotateCrosshair {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .simulation-beam {
-      position: absolute;
-      width: 2px;
-      height: 100%;
-      background: linear-gradient(to bottom, transparent, #FF4D6D, var(--tps-red), transparent);
-      box-shadow: 0 0 12px var(--tps-red);
-      left: 60%;
-      animation: scanBeam 4s ease-in-out infinite alternate;
-    }
-    @keyframes scanBeam {
-      0% { left: 25%; }
-      100% { left: 75%; }
-    }
 
     .play-giant-btn {
       position: relative;
@@ -1739,30 +1704,22 @@
       <div>
         <div class="machine-stage-card">
           <div class="stage-header">
-            <span class="stage-title">
-              <svg width="14" height="14" fill="var(--tps-red)" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.381z" clip-rule="evenodd"/></svg>
-              Live Production Showcase
-            </span>
-            <span class="status-tag">SYSTEM READY</span>
+            <span class="stage-title">Featured Equipment</span>
+            <span class="status-tag" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #D1D5DB;">HD Demo</span>
           </div>
 
           <!-- Interactive Viewport -->
           <div class="video-viewport" id="heroVideoViewport" onclick="playHeroVideoInline(this)">
-            <div class="cutting-simulation">
-              <div class="simulation-crosshair"></div>
-              <div class="simulation-beam"></div>
-            </div>
-
             <div class="play-giant-btn">
               <svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
             </div>
 
             <div class="viewport-overlay">
               <div class="video-info">
-                <span>Robotic Cutting in Action</span>
+                <span>Digital Flatbed Cutting</span>
                 <strong id="heroViewportTitle">TPS-2516 Flatbed Finishing System</strong>
               </div>
-              <div class="video-badge-4k">▶ ASSISTIR NA PÁGINA</div>
+              <div class="video-badge-4k">Watch Demo</div>
             </div>
           </div>
 
@@ -1778,7 +1735,7 @@
             </div>
             <div class="telemetry-cell">
               <small>Vacuum Zones</small>
-              <strong>7.5 <span>kW Matrix</span></strong>
+              <strong>7.5 <span>kW</span></strong>
             </div>
           </div>
         </div>
