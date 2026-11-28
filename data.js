@@ -186,7 +186,7 @@ const DEFAULT_TPS_DATA = {
     }
   ],
   videoSlots: [
-    { id: "hero", label: "Topo / Hero (Botão 'Watch 4K Speed Run')", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Flatbed Cutter — 4K Speed Run" },
+    { id: "hero", label: "Topo / Hero (Showcase de Produção)", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Flatbed Cutter — 4K Speed Run" },
     { id: "machine_tps2516", label: "Máquina: TPS-2516 Flatbed Cutter", url: "https://www.youtube.com/watch?v=GMqbIyp5d2I", defaultTitle: "TPS-2516 Demonstration & Test Cut" },
     { id: "machine_tpsb130", label: "Máquina: TPS-B130 Letter Bender", url: "https://www.youtube.com/watch?v=ICYHOPTF7Ac", defaultTitle: "TPS-B130 Letter Bender in Action" },
     { id: "machine_tpsaf3220", label: "Máquina: TPS-AF3220 Conveyor System", url: "https://www.youtube.com/watch?v=RQa0hvsg10s", defaultTitle: "TPS-AF3220 Continuous Conveyor Demo" },

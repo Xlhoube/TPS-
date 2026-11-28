@@ -122,6 +122,7 @@
     'Testar': ['Test', '测试'],
     'Testar player de vídeo': ['Test video player', '测试视频播放'],
     'Limpar link deste local': ['Clear link for this placement', '清除此位置链接'],
+    'Topo / Hero (Showcase de Produção)': ['Top / Hero (Production Showcase)', '顶部首屏（生产演示）'],
     "Topo / Hero (Botão 'Watch 4K Speed Run')": ["Top / Hero ('Watch 4K Speed Run' button)", '顶部首屏（“Watch 4K Speed Run”按钮）'],
     'Cabeçotes Modulares (Tools Showcase)': ['Modular Heads (Tools Showcase)', '模块化刀头（刀具展示）'],
     'Galeria de Vídeos — Card 1 (Acrílico / Router)': ['Video Gallery — Card 1 (Acrylic / Router)', '视频库 — 卡片 1（亚克力 / 雕刻）'],
