@@ -270,7 +270,13 @@ const DEFAULT_TPS_DATA = {
       read: true,
       notes: "Proposta aceita e contrato em validação."
     }
-  ]
+  ],
+  configurator: {
+    title: 'Configure Your TPS Equipment',
+    subtitle: 'Select your machine platform, working area, modular heads, and automation options.',
+    bedSizes: ['1600 × 2500 mm', '2500 × 1600 mm', '3000 × 2000 mm', '3200 × 2200 mm', 'Custom Size'],
+    addons: ['Auto Conveyor Feeding', '9kW Vacuum Pump', 'Auto Tool Calibration', 'Safety Light Curtain', 'Automatic Tool Changer']
+  }
 };
 
 // Initialize / Retrieve State
@@ -300,6 +306,14 @@ function getTpsData() {
     }
     if (!data.categories || !Array.isArray(data.categories) || data.categories.length === 0) {
       data.categories = JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.categories));
+    }
+    if (!data.configurator || typeof data.configurator !== 'object') {
+      data.configurator = JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.configurator));
+    } else {
+      if (!data.configurator.title) data.configurator.title = DEFAULT_TPS_DATA.configurator.title;
+      if (!data.configurator.subtitle) data.configurator.subtitle = DEFAULT_TPS_DATA.configurator.subtitle;
+      if (!Array.isArray(data.configurator.bedSizes)) data.configurator.bedSizes = [...DEFAULT_TPS_DATA.configurator.bedSizes];
+      if (!Array.isArray(data.configurator.addons)) data.configurator.addons = [...DEFAULT_TPS_DATA.configurator.addons];
     }
     if (!data.adminUsers || !Array.isArray(data.adminUsers) || data.adminUsers.length === 0) {
       data.adminUsers = [
@@ -521,6 +535,20 @@ function deleteCategory(catId) {
   }
   saveTpsData(data);
   return true;
+}
+
+// Configurator Settings Operations
+function saveConfiguratorSettings(cfg) {
+  const data = getTpsData();
+  const base = DEFAULT_TPS_DATA.configurator;
+  data.configurator = {
+    title: (cfg && cfg.title ? cfg.title.trim() : '') || base.title,
+    subtitle: (cfg && cfg.subtitle ? cfg.subtitle.trim() : '') || base.subtitle,
+    bedSizes: (cfg && Array.isArray(cfg.bedSizes)) ? cfg.bedSizes.map(s => String(s || '').trim()).filter(Boolean) : [...base.bedSizes],
+    addons: (cfg && Array.isArray(cfg.addons)) ? cfg.addons.map(s => String(s || '').trim()).filter(Boolean) : [...base.addons]
+  };
+  saveTpsData(data);
+  return data.configurator;
 }
 
 // Tools Operations

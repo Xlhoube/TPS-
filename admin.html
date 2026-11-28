@@ -1254,6 +1254,9 @@
               <!-- Populated dynamically via JS -->
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button class="btn-secondary" onclick="openConfiguratorSettingsModal()" style="padding: 9px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <span>⚙️</span> Configurador de Modelos
+              </button>
               <button class="btn-secondary" onclick="openCategoriesModal()" style="padding: 9px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
                 <span>✏️</span> Gerir Categorias
               </button>
@@ -2172,6 +2175,52 @@
     </div>
   </div>
 
+  <!-- MODAL: Configurar Opções do Configurador de Modelos -->
+  <div class="modal-backdrop" id="configuratorSettingsModal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Configurar Opções de Modelos</h3>
+        <button type="button" class="modal-close" onclick="closeConfiguratorSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Título do Configurador</label>
+          <input type="text" id="cfgSetTitle" placeholder="Ex: Configure Your TPS Equipment" />
+        </div>
+        <div class="form-group">
+          <label>Subtítulo do Configurador</label>
+          <input type="text" id="cfgSetSubtitle" placeholder="Ex: Select your machine platform, working area, modular heads, and automation options." />
+        </div>
+
+        <div style="border-top: 1px solid var(--tps-border); padding-top: 14px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #fff; display: block; margin-bottom: 10px;">
+            Tamanhos de Mesa (Área de Trabalho)
+          </label>
+          <div id="cfgSetBedSizesList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"></div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="cfgNewBedSize" placeholder="Ex: 3500 × 2500 mm" style="flex: 1; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #fff; font-size: 13px; padding: 9px 12px; border-radius: 8px; outline: none;" />
+            <button type="button" class="btn-secondary" onclick="addCfgSettingItem('bedSizes')" style="white-space: nowrap;">+ Adicionar</button>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--tps-border); padding-top: 14px;">
+          <label style="font-size: 12.5px; font-weight: 700; color: #fff; display: block; margin-bottom: 10px;">
+            Automação e Acessórios Opcionais
+          </label>
+          <div id="cfgSetAddonsList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;"></div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="cfgNewAddon" placeholder="Ex: Dual Beam Gantry" style="flex: 1; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #fff; font-size: 13px; padding: 9px 12px; border-radius: 8px; outline: none;" />
+            <button type="button" class="btn-secondary" onclick="addCfgSettingItem('addons')" style="white-space: nowrap;">+ Adicionar</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeConfiguratorSettingsModal()">Cancelar</button>
+        <button type="button" class="btn-primary" onclick="saveCfgSettingsFromModal()">Guardar Configuração</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer"></div>
 
@@ -2639,6 +2688,91 @@
         renderAllViews();
         showToast("Categoria removida com sucesso!", "success");
       }
+    }
+
+    // Configurator Settings Modal
+    let draftCfgSettings = { title: '', subtitle: '', bedSizes: [], addons: [] };
+
+    function openConfiguratorSettingsModal() {
+      const data = getTpsData();
+      const cfg = data.configurator || DEFAULT_TPS_DATA.configurator;
+      draftCfgSettings = {
+        title: cfg.title || DEFAULT_TPS_DATA.configurator.title,
+        subtitle: cfg.subtitle || DEFAULT_TPS_DATA.configurator.subtitle,
+        bedSizes: [...(cfg.bedSizes || DEFAULT_TPS_DATA.configurator.bedSizes)],
+        addons: [...(cfg.addons || DEFAULT_TPS_DATA.configurator.addons)]
+      };
+      const titleInput = document.getElementById('cfgSetTitle');
+      const subInput = document.getElementById('cfgSetSubtitle');
+      const newBedInput = document.getElementById('cfgNewBedSize');
+      const newAddonInput = document.getElementById('cfgNewAddon');
+      if (titleInput) titleInput.value = draftCfgSettings.title;
+      if (subInput) subInput.value = draftCfgSettings.subtitle;
+      if (newBedInput) newBedInput.value = '';
+      if (newAddonInput) newAddonInput.value = '';
+
+      renderCfgSettingsLists();
+      const modal = document.getElementById('configuratorSettingsModal');
+      if (modal) {
+        modal.classList.add('open');
+        const body = modal.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
+    function closeConfiguratorSettingsModal() {
+      const modal = document.getElementById('configuratorSettingsModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function renderCfgSettingsLists() {
+      const renderChipList = (elId, items, type) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!items || items.length === 0) {
+          el.innerHTML = '<span style="font-size: 12px; color: var(--tps-text-muted);">-</span>';
+          return;
+        }
+        el.innerHTML = items.map((val, idx) => `
+          <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #fff; font-size: 12.5px; font-weight: 600;">
+            <span>${escapeHtml(val)}</span>
+            <button type="button" onclick="removeCfgSettingItem('${type}', ${idx})" style="background: transparent; border: none; color: #EF4444; cursor: pointer; font-size: 13px; line-height: 1; padding: 0 2px;" title="Remover">&times;</button>
+          </span>
+        `).join('');
+      };
+      renderChipList('cfgSetBedSizesList', draftCfgSettings.bedSizes, 'bedSizes');
+      renderChipList('cfgSetAddonsList', draftCfgSettings.addons, 'addons');
+    }
+
+    function addCfgSettingItem(type) {
+      const inputId = type === 'bedSizes' ? 'cfgNewBedSize' : 'cfgNewAddon';
+      const input = document.getElementById(inputId);
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!draftCfgSettings[type].includes(val)) {
+        draftCfgSettings[type].push(val);
+      }
+      if (input) input.value = '';
+      renderCfgSettingsLists();
+    }
+
+    function removeCfgSettingItem(type, index) {
+      if (!Array.isArray(draftCfgSettings[type])) return;
+      draftCfgSettings[type].splice(index, 1);
+      renderCfgSettingsLists();
+    }
+
+    function saveCfgSettingsFromModal() {
+      const titleInput = document.getElementById('cfgSetTitle');
+      const subInput = document.getElementById('cfgSetSubtitle');
+      saveConfiguratorSettings({
+        title: titleInput ? titleInput.value : draftCfgSettings.title,
+        subtitle: subInput ? subInput.value : draftCfgSettings.subtitle,
+        bedSizes: draftCfgSettings.bedSizes,
+        addons: draftCfgSettings.addons
+      });
+      closeConfiguratorSettingsModal();
+      showToast("Opções do configurador guardadas com sucesso!", "success");
     }
 
     // Render Tools Cards

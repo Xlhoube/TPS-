@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.6.3
+- **Versão:** v0.7.0
 - **Data de Início:** 2026-11-28
 
 ---
@@ -88,6 +88,11 @@
   - Remoção da camada de simulação *sci-fi* (`.cutting-simulation`, `.simulation-crosshair`, `.simulation-beam`) e respetivas animações CSS.
   - Substituição do cabeçalho com ícone de raio e crachá `SYSTEM READY` por `Featured Equipment` e etiqueta neutra `HD Demo`.
   - Atualização da sobreposição de vídeo (`Digital Flatbed Cutting`, `Watch Demo`) e simplificação de `7.5 kW Matrix` para `7.5 kW`.
+- `[2026-11-28]`: Implementação da gestão administrativa do Configurador de Modelos (v0.7.0):
+  - Adição do objeto `configurator` em `DEFAULT_TPS_DATA` (`title`, `subtitle`, `bedSizes`, `addons`), preenchimento automático em `getTpsData()` e função `saveConfiguratorSettings(cfg)` em `data.js`.
+  - Novo botão **Configurador de Modelos** no separador de Máquinas e modal `#configuratorSettingsModal` em `admin.html` para editar título, subtítulo, tamanhos de mesa e opções de automação/acessórios.
+  - Ligação dinâmica do modal `#configuratorModal` em `index.html` a `getTpsData().configurator` via `getConfiguratorSettings()`.
+  - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
 
 ---
 

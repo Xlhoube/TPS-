@@ -2486,8 +2486,8 @@
     <div class="cfg-modal-box" onclick="event.stopPropagation()">
       <div class="cfg-header">
         <div>
-          <h3>Configure Your TPS Equipment</h3>
-          <p>Select your machine platform, working area, modular heads, and automation options.</p>
+          <h3 id="cfgModalTitle">Configure Your TPS Equipment</h3>
+          <p id="cfgModalSubtitle">Select your machine platform, working area, modular heads, and automation options.</p>
         </div>
         <button type="button" class="cfg-close-btn" onclick="closeConfiguratorModal()" aria-label="Close">&times;</button>
       </div>
@@ -3018,23 +3018,41 @@
     });
 
     // EQUIPMENT CONFIGURATOR LOGIC
-    const CFG_BED_SIZES = [
-      '1600 × 2500 mm',
-      '2500 × 1600 mm',
-      '3000 × 2000 mm',
-      '3200 × 2200 mm',
-      'Custom Size'
-    ];
-    const CFG_ADDONS = [
-      'Auto Conveyor Feeding',
-      '9kW Vacuum Pump',
-      'Auto Tool Calibration',
-      'Safety Light Curtain',
-      'Automatic Tool Changer'
-    ];
+    const DEFAULT_CFG_SETTINGS = {
+      title: 'Configure Your TPS Equipment',
+      subtitle: 'Select your machine platform, working area, modular heads, and automation options.',
+      bedSizes: [
+        '1600 × 2500 mm',
+        '2500 × 1600 mm',
+        '3000 × 2000 mm',
+        '3200 × 2200 mm',
+        'Custom Size'
+      ],
+      addons: [
+        'Auto Conveyor Feeding',
+        '9kW Vacuum Pump',
+        'Auto Tool Calibration',
+        'Safety Light Curtain',
+        'Automatic Tool Changer'
+      ]
+    };
+
+    function getConfiguratorSettings() {
+      const data = (typeof getTpsData === 'function') ? getTpsData() : null;
+      if (data && data.configurator) {
+        return {
+          title: data.configurator.title || DEFAULT_CFG_SETTINGS.title,
+          subtitle: data.configurator.subtitle || DEFAULT_CFG_SETTINGS.subtitle,
+          bedSizes: Array.isArray(data.configurator.bedSizes) ? data.configurator.bedSizes : DEFAULT_CFG_SETTINGS.bedSizes,
+          addons: Array.isArray(data.configurator.addons) ? data.configurator.addons : DEFAULT_CFG_SETTINGS.addons
+        };
+      }
+      return DEFAULT_CFG_SETTINGS;
+    }
+
     const cfgState = {
       model: '',
-      bedSize: '2500 × 1600 mm',
+      bedSize: DEFAULT_CFG_SETTINGS.bedSizes[1] || DEFAULT_CFG_SETTINGS.bedSizes[0],
       tools: [],
       addons: []
     };
@@ -3062,6 +3080,16 @@
     function openConfiguratorModal(preselectedModel) {
       const machines = getConfiguratorMachines();
       const tools = getConfiguratorTools();
+      const settings = getConfiguratorSettings();
+
+      const titleEl = document.getElementById('cfgModalTitle');
+      const subEl = document.getElementById('cfgModalSubtitle');
+      if (titleEl) titleEl.textContent = settings.title;
+      if (subEl) subEl.textContent = settings.subtitle;
+
+      if (settings.bedSizes.length > 0 && !settings.bedSizes.includes(cfgState.bedSize)) {
+        cfgState.bedSize = settings.bedSizes[0];
+      }
 
       if (preselectedModel) {
         const match = machines.find(m => {
@@ -3097,6 +3125,7 @@
     function renderConfiguratorOptions() {
       const machines = getConfiguratorMachines();
       const tools = getConfiguratorTools();
+      const settings = getConfiguratorSettings();
 
       const machineList = document.getElementById('cfgMachineList');
       if (machineList) {
@@ -3115,7 +3144,7 @@
 
       const bedList = document.getElementById('cfgBedSizeList');
       if (bedList) {
-        bedList.innerHTML = CFG_BED_SIZES.map(size => {
+        bedList.innerHTML = settings.bedSizes.map(size => {
           const isSelected = cfgState.bedSize === size;
           return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="selectCfgBedSize('${escapeHtml(size)}')">${escapeHtml(size)}</button>`;
         }).join('');
@@ -3138,7 +3167,7 @@
 
       const addonsList = document.getElementById('cfgAddonsList');
       if (addonsList) {
-        addonsList.innerHTML = CFG_ADDONS.map(addon => {
+        addonsList.innerHTML = settings.addons.map(addon => {
           const isSelected = cfgState.addons.includes(addon);
           return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="toggleCfgAddon('${escapeHtml(addon)}')">${escapeHtml(addon)}</button>`;
         }).join('');
