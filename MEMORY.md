@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.6.1
+- **Versão:** v0.6.2
 - **Data de Início:** 2026-11-28
 
 ---
@@ -80,6 +80,10 @@
   - Adição de `updateCategory(catId, name, enName)` e reforço de `deleteCategory(catId)` em `data.js` (garante pelo menos 1 categoria ativa e reatribui automaticamente máquinas órfãs à primeira categoria restante).
   - Novo botão **Gerir Categorias** no separador de Máquinas e modal `#categoriesModal` em `admin.html` para criar, editar nomes (`name` e `en` no site público) e remover categorias com contagem de máquinas associadas.
   - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
+- `[2026-11-28]`: Correção de mistura de idiomas (PT/EN/ZH) nos campos do painel administrativo em `admin-i18n.js` (v0.6.2):
+  - Alteração da prioridade em `translate()` para verificar correspondências exatas em `LOOKUP` (`LOOKUP[noTrail]` e `LOOKUP[core]`) antes de aplicar regex genéricos (`applyPatterns`), eliminando casos em que `Ex: ...` mantinha texto em português após converter apenas `Ex:` para `e.g.`.
+  - Separação de `SKIP_ATTR_TAGS` e `SKIP_TAGS` em `walk()`/`processAttrs()` para traduzir atributos `placeholder` em elementos `<textarea>` mantendo o texto inserido intocado.
+  - Adição de 9 entradas em falta em `DICT` para placeholders e títulos de formulários/utilizadores/categorias.
 
 ---
 

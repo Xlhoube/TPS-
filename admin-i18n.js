@@ -303,6 +303,15 @@
     'Ex: Até 30 mm': ['e.g. Up to 30 mm', '例如：最大 30 mm'],
     'Ex: Gráfica Alfa Ltda': ['e.g. Alpha Printing Ltd.', '例如：Alpha 印刷有限公司'],
     'Ex: Acrílico 10mm, MDF 6mm, Alucobond': ['e.g. Acrylic 10mm, MDF 6mm, Alucobond', '例如：亚克力 10mm、MDF 6mm、铝塑板'],
+    'Ex: Corte a Laser CNC': ['e.g. CNC Laser Cutting', '例如：数控激光切割'],
+    'Ex: Carlos Silva ou Operador CNC': ['e.g. Carlos Silva or CNC Operator', '例如：Carlos Silva 或 CNC 操作员'],
+    'Ex: carlossilva (min. 3 caracteres)': ['e.g. carlossilva (min. 3 chars)', '例如：carlossilva（至少 3 个字符）'],
+    'Ex: assets/tools/eot.png ou https://...': ['e.g. assets/tools/eot.png or https://...', '例如：assets/tools/eot.png 或 https://...'],
+    'Ex: assets/tps-2516.png ou https://...': ['e.g. assets/tps-2516.png or https://...', '例如：assets/tps-2516.png 或 https://...'],
+    'Ex: https://www.youtube.com/watch?v=... ou https://youtu.be/...': ['e.g. https://www.youtube.com/watch?v=... or https://youtu.be/...', '例如：https://www.youtube.com/watch?v=... 或 https://youtu.be/...'],
+    'Mínimo 4 caracteres': ['Minimum 4 characters', '至少 4 个字符'],
+    'Repita a palavra-passe': ['Repeat password', '再次输入密码'],
+    'Clique para editar': ['Click to edit', '点击编辑'],
 
     // Toasts & dialogs
     'Login efetuado com sucesso': ['Signed in successfully', '登录成功'],
@@ -456,11 +465,14 @@
     const core = noTrail.slice(lead.length);
     if (!core) return src;
 
-    let out = applyPatterns(noTrail);
-    if (out !== null) return wsL + out + fixTrail(trail) + wsR;
+    const exactHit = LOOKUP[noTrail];
+    if (exactHit) return wsL + exactHit[idx] + fixTrail(trail) + wsR;
 
     const hit = LOOKUP[core];
     if (hit) return wsL + lead + hit[idx] + fixTrail(trail) + wsR;
+
+    let out = applyPatterns(noTrail);
+    if (out !== null) return wsL + out + fixTrail(trail) + wsR;
 
     out = applyPatterns(core);
     if (out !== null) return wsL + lead + out + fixTrail(trail) + wsR;
@@ -475,20 +487,21 @@
 
   // ---- DOM translation -------------------------------------------------
   const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'NOSCRIPT']);
+  const SKIP_ATTR_TAGS = new Set(['SCRIPT', 'STYLE', 'CODE', 'NOSCRIPT']);
   const ATTRS = ['placeholder', 'title', 'alt'];
   const textState = new WeakMap();
   const attrState = new WeakMap();
 
-  function isSkipped(el) {
+  function isSkipped(el, tagSet = SKIP_TAGS) {
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      if (SKIP_TAGS.has(n.tagName) || n.hasAttribute('data-no-i18n')) return true;
+      if (tagSet.has(n.tagName) || n.hasAttribute('data-no-i18n')) return true;
     }
     return false;
   }
 
   function processText(node) {
     const parent = node.parentElement;
-    if (!parent || isSkipped(parent)) return;
+    if (!parent || isSkipped(parent, SKIP_TAGS)) return;
     const cur = node.nodeValue;
     if (!cur || !cur.trim()) return;
     const rec = textState.get(node);
@@ -500,7 +513,7 @@
   }
 
   function processAttrs(el) {
-    if (isSkipped(el)) return;
+    if (isSkipped(el, SKIP_ATTR_TAGS)) return;
     let state = attrState.get(el);
     if (!state) { state = {}; attrState.set(el, state); }
     ATTRS.forEach((a) => {
@@ -519,7 +532,7 @@
     if (!root) return;
     if (root.nodeType === 3) { processText(root); return; }
     if (root.nodeType !== 1) return;
-    if (isSkipped(root)) return;
+    if (isSkipped(root, SKIP_ATTR_TAGS)) return;
     processAttrs(root);
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     let n;
