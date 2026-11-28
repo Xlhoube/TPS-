@@ -1254,6 +1254,9 @@
               <!-- Populated dynamically via JS -->
             </div>
             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <button class="btn-secondary" onclick="openCategoriesModal()" style="padding: 9px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+                <span>✏️</span> Gerir Categorias
+              </button>
               <button class="btn-secondary" onclick="handlePromptNewCategory()" style="padding: 9px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
                 <span>+</span> Nova Categoria
               </button>
@@ -2135,6 +2138,40 @@
     </div>
   </div>
 
+  <!-- MODAL: Gerir / Editar Categorias de Equipamentos -->
+  <div class="modal-backdrop" id="categoriesModal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Gerir Categorias de Equipamentos</h3>
+        <button type="button" class="modal-close" onclick="closeCategoriesModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: rgba(225, 25, 56, 0.06); border: 1px solid rgba(225, 25, 56, 0.25); border-radius: 10px; padding: 14px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end;">
+            <div class="form-group">
+              <label>Nome da Categoria</label>
+              <input type="text" id="catModalNewName" placeholder="Ex: Corte a Laser CNC" />
+            </div>
+            <div class="form-group">
+              <label>Nome no Site (EN)</label>
+              <input type="text" id="catModalNewEn" placeholder="Ex: Laser Cutters" />
+            </div>
+            <button type="button" class="btn-primary" onclick="handleModalAddCategory()" style="height: 39px; white-space: nowrap;">
+              + Adicionar
+            </button>
+          </div>
+        </div>
+
+        <div id="categoriesManagerList" style="display: flex; flex-direction: column; gap: 10px;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeCategoriesModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer"></div>
 
@@ -2490,6 +2527,117 @@
       if (newCat) {
         showToast(`Categoria "${newCat.name}" criada com sucesso!`, "success");
         renderAllViews();
+      }
+    }
+
+    // Categories Manager Modal
+    function openCategoriesModal() {
+      const nameInput = document.getElementById('catModalNewName');
+      const enInput = document.getElementById('catModalNewEn');
+      if (nameInput) nameInput.value = '';
+      if (enInput) enInput.value = '';
+      renderCategoriesManagerList();
+      const modal = document.getElementById('categoriesModal');
+      if (modal) {
+        modal.classList.add('open');
+        const body = modal.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
+    function closeCategoriesModal() {
+      const modal = document.getElementById('categoriesModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function renderCategoriesManagerList() {
+      const container = document.getElementById('categoriesManagerList');
+      if (!container) return;
+      const data = getTpsData();
+      const cats = data.categories || DEFAULT_TPS_DATA.categories || [];
+      const machines = data.machines || [];
+
+      container.innerHTML = cats.map(c => {
+        const count = machines.filter(m => m.category === c.id).length;
+        return `
+          <div style="background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <span style="font-size: 11px; color: #9CA3AF; font-family: monospace;">ID: ${escapeHtml(c.id)}</span>
+              <span style="font-size: 11px; font-weight: 600; color: #D1D5DB; background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 999px;">
+                ${count} ${count === 1 ? 'máquina' : 'máquinas'}
+              </span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end;">
+              <div class="form-group">
+                <label>Nome da Categoria</label>
+                <input type="text" id="catEditName_${escapeHtml(c.id)}" value="${escapeHtml(c.name || '')}" />
+              </div>
+              <div class="form-group">
+                <label>Nome no Site (EN)</label>
+                <input type="text" id="catEditEn_${escapeHtml(c.id)}" value="${escapeHtml(c.en || c.name || '')}" />
+              </div>
+              <button type="button" class="btn-primary" onclick="handleSaveCategoryEdit('${escapeHtml(c.id)}')" style="height: 39px; padding: 0 14px; font-size: 12.5px;">
+                Guardar
+              </button>
+              <button type="button" class="btn-action-icon danger" onclick="handleDeleteCategoryItem('${escapeHtml(c.id)}')" title="Excluir" style="height: 39px; width: 39px; display: inline-flex; align-items: center; justify-content: center;">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleModalAddCategory() {
+      const nameInput = document.getElementById('catModalNewName');
+      const enInput = document.getElementById('catModalNewEn');
+      const name = (nameInput?.value || '').trim();
+      const en = (enInput?.value || '').trim();
+      if (!name) {
+        showToast("Por favor, digite o nome da nova categoria.", "error");
+        return;
+      }
+      const newCat = addCategory(name, en || name);
+      if (newCat) {
+        if (nameInput) nameInput.value = '';
+        if (enInput) enInput.value = '';
+        renderCategoriesManagerList();
+        renderAllViews();
+        showToast(`Categoria "${newCat.name}" criada com sucesso!`, "success");
+      }
+    }
+
+    function handleSaveCategoryEdit(catId) {
+      const nameInput = document.getElementById(`catEditName_${catId}`);
+      const enInput = document.getElementById(`catEditEn_${catId}`);
+      const name = (nameInput?.value || '').trim();
+      const en = (enInput?.value || '').trim();
+      if (!name) {
+        showToast("Por favor, digite o nome da nova categoria.", "error");
+        return;
+      }
+      const updated = updateCategory(catId, name, en || name);
+      if (updated) {
+        renderCategoriesManagerList();
+        renderAllViews();
+        showToast("Categoria atualizada com sucesso!", "success");
+      }
+    }
+
+    function handleDeleteCategoryItem(catId) {
+      const data = getTpsData();
+      if (!data.categories || data.categories.length <= 1) {
+        showToast("Não é possível remover a última categoria.", "error");
+        return;
+      }
+      const deleted = deleteCategory(catId);
+      if (deleted) {
+        if (currentCategoryFilter === catId) {
+          currentCategoryFilter = 'all';
+        }
+        renderCategoriesManagerList();
+        renderAllViews();
+        showToast("Categoria removida com sucesso!", "success");
       }
     }
 

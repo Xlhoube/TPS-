@@ -492,10 +492,35 @@ function addCategory(name, enName) {
   return newCat;
 }
 
+function updateCategory(catId, name, enName) {
+  const data = getTpsData();
+  if (!data.categories) return null;
+  const cat = data.categories.find(c => c.id === catId);
+  if (!cat) return null;
+  const cleanName = (name || '').trim();
+  if (!cleanName) return null;
+  cat.name = cleanName;
+  cat.en = (enName || '').trim() || cleanName;
+  saveTpsData(data);
+  return cat;
+}
+
 function deleteCategory(catId) {
   const data = getTpsData();
-  data.categories = (data.categories || []).filter(c => c.id !== catId);
+  if (!data.categories || data.categories.length <= 1) return false;
+  const exists = data.categories.some(c => c.id === catId);
+  if (!exists) return false;
+  data.categories = data.categories.filter(c => c.id !== catId);
+  const fallbackId = data.categories[0].id;
+  if (Array.isArray(data.machines)) {
+    data.machines.forEach(m => {
+      if (m.category === catId) {
+        m.category = fallbackId;
+      }
+    });
+  }
   saveTpsData(data);
+  return true;
 }
 
 // Tools Operations

@@ -81,6 +81,15 @@
 
     // Machines
     'Nova Categoria': ['New Category', '新建分类'],
+    'Gerir Categorias': ['Manage Categories', '管理分类'],
+    'Gerir Categorias de Equipamentos': ['Manage Equipment Categories', '管理设备分类'],
+    'Nome da Categoria': ['Category Name', '分类名称'],
+    'Nome no Site (EN)': ['Website Name (EN)', '网站显示名称 (EN)'],
+    'Adicionar': ['Add', '添加'],
+    'Guardar': ['Save', '保存'],
+    'Categoria atualizada com sucesso': ['Category updated successfully', '分类更新成功'],
+    'Categoria removida com sucesso': ['Category removed successfully', '分类已删除'],
+    'Não é possível remover a última categoria': ['Cannot remove the last remaining category', '无法删除最后一个分类'],
     'Nova Máquina': ['New Machine', '新增机器'],
     'Nenhuma máquina encontrada nesta categoria': ['No machines found in this category', '该分类下暂无机器'],
     'Visível na Página': ['Visible on Site', '网站可见'],

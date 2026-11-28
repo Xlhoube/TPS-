@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.6.0
+- **Versão:** v0.6.1
 - **Data de Início:** 2026-11-28
 
 ---
@@ -76,6 +76,10 @@
   - Seleção dinâmica da plataforma de máquina (a partir de `getTpsData().machines`), dimensões de mesa (`1600 × 2500 mm` até `Custom Size`), cabeçotes modulares em multi-seleção e opções de automação/acessórios.
   - Resumo em tempo real e transferência direta da configuração para o formulário de pedido de orçamento (`#contact`), com pré-preenchimento de `#inqEquipment`, `#inqMaterials` e `#inqMessage`.
   - Botões de acesso na secção Hero (`hero_cta_config`) e em cada cartão de máquina (`.eq-card-actions`), com suporte multilíngue (EN / PT / ES).
+- `[2026-11-28]`: Implementação do editor e gestor de categorias de equipamentos (v0.6.1):
+  - Adição de `updateCategory(catId, name, enName)` e reforço de `deleteCategory(catId)` em `data.js` (garante pelo menos 1 categoria ativa e reatribui automaticamente máquinas órfãs à primeira categoria restante).
+  - Novo botão **Gerir Categorias** no separador de Máquinas e modal `#categoriesModal` em `admin.html` para criar, editar nomes (`name` e `en` no site público) e remover categorias com contagem de máquinas associadas.
+  - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
 
 ---
 
