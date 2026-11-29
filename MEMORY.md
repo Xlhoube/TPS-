@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.4
+- **Versão:** v0.7.5
 - **Data de Início:** 2026-11-28
 
 ---
@@ -108,6 +108,8 @@
 - `[2026-11-29]`: Campos dinâmicos de Especificações Técnicas nas máquinas (`admin.html`, v0.7.4):
   - Substituição dos 4 campos fixos (`#machSpec1..4`) pelo construtor dinâmico `#machSpecsContainer` com botão `+ Adicionar Campo` (`addMachineSpecRow`), permitindo adicionar, editar o nome/valor e remover especificações livremente (`renderMachineSpecRows`, `collectMachineSpecs`).
   - Adição das traduções bilíngues (`Adicionar Campo`, `Nome do Campo (ex: Voltagem)`, `Valor (ex: 380V / 50Hz)`) em `admin-i18n.js` e atualização do *cache-busting* para `?v=0.7.4`.
+- `[2026-11-29]`: Isolamento do modelo selecionado no Configurador (`index.html`, v0.7.5):
+  - Adição de `cfgState.lockedModel` em `openConfiguratorModal(preselectedModel)` e filtragem de `#cfgMachineList` em `renderConfiguratorOptions()` para exibir apenas o modelo selecionado quando o configurador é aberto a partir do botão **Configure** de um cartão de máquina específico, mantendo a lista completa apenas quando aberto a partir do botão genérico no Hero.
 
 ---
 

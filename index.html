@@ -2494,7 +2494,7 @@
 
       <div class="cfg-body" id="cfgModalBody">
         <div>
-          <div class="cfg-section-title">1. Machine Platform <span>Select 1</span></div>
+          <div class="cfg-section-title">1. Machine Platform <span id="cfgMachineHint">Select 1</span></div>
           <div class="cfg-grid" id="cfgMachineList"></div>
         </div>
 
@@ -3052,6 +3052,7 @@
 
     const cfgState = {
       model: '',
+      lockedModel: null,
       bedSize: DEFAULT_CFG_SETTINGS.bedSizes[1] || DEFAULT_CFG_SETTINGS.bedSizes[0],
       tools: [],
       addons: []
@@ -3132,9 +3133,15 @@
           const name = m.model || m.name || '';
           return name.toLowerCase() === preselectedModel.toLowerCase() || name.toLowerCase().includes(preselectedModel.toLowerCase());
         });
-        cfgState.model = match ? (match.model || match.name) : preselectedModel;
-      } else if (!cfgState.model && machines.length > 0) {
-        cfgState.model = machines[0].model || machines[0].name || 'TPS-2516 Flatbed Digital Cutter';
+        const matchedName = match ? (match.model || match.name) : preselectedModel;
+        cfgState.model = matchedName;
+        cfgState.lockedModel = matchedName;
+      } else {
+        cfgState.lockedModel = null;
+        const stillExists = machines.some(m => (m.model || m.name || '') === cfgState.model);
+        if ((!cfgState.model || !stillExists) && machines.length > 0) {
+          cfgState.model = machines[0].model || machines[0].name || 'TPS-2516 Flatbed Digital Cutter';
+        }
       }
 
       syncCfgStateToActiveMachine();
@@ -3159,9 +3166,21 @@
       const machines = getConfiguratorMachines();
       const opts = getSelectedMachineConfigOptions();
 
+      const hintEl = document.getElementById('cfgMachineHint');
+      if (hintEl) {
+        hintEl.textContent = cfgState.lockedModel ? 'Selected' : 'Select 1';
+      }
+
+      const visibleMachines = cfgState.lockedModel
+        ? machines.filter(m => (m.model || m.name || '') === cfgState.lockedModel)
+        : machines;
+      const listToRender = (cfgState.lockedModel && visibleMachines.length === 0)
+        ? [{ model: cfgState.lockedModel, sub: 'Selected Model' }]
+        : visibleMachines;
+
       const machineList = document.getElementById('cfgMachineList');
       if (machineList) {
-        machineList.innerHTML = machines.map(m => {
+        machineList.innerHTML = listToRender.map(m => {
           const name = m.model || m.name || 'TPS Machine';
           const desc = m.sub || m.title || 'Industrial Cutting System';
           const isSelected = cfgState.model === name;
