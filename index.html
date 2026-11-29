@@ -1641,7 +1641,7 @@
       <span data-i18n="ticker_title">TRUSTED BY GLOBAL INDUSTRY LEADERS & DISTRIBUTORS</span>
     </div>
     <div class="partner-ticker-marquee">
-      <div class="partner-ticker-track">
+      <div class="partner-ticker-track" id="mainPartnerTickerTrack">
         <!-- Set 1 -->
         <a href="https://allsfar.com" target="_blank" rel="noopener noreferrer" class="ticker-partner-item" title="Allsfar (United Kingdom)"><img src="assets/partners/allsfar.svg" alt="Allsfar"></a>
         <a href="https://www.nipponcolor.com" target="_blank" rel="noopener noreferrer" class="ticker-partner-item" title="Nippon Color (India)"><img src="assets/partners/nipponcolor.png" alt="Nippon Color"></a>
@@ -1981,14 +1981,14 @@
           </p>
         </div>
         <div class="filter-tabs">
-          <button onclick="filterPartners('all', this)" class="filter-btn partner-filter-btn active" data-i18n="partners_filter_all">All Partners (12)</button>
+          <button id="partnersFilterAllBtn" onclick="filterPartners('all', this)" class="filter-btn partner-filter-btn active" data-i18n="partners_filter_all">All Partners (12)</button>
           <button onclick="filterPartners('europe', this)" class="filter-btn partner-filter-btn" data-i18n="partners_filter_europe">Europe</button>
           <button onclick="filterPartners('americas', this)" class="filter-btn partner-filter-btn" data-i18n="partners_filter_americas">Americas</button>
           <button onclick="filterPartners('asia', this)" class="filter-btn partner-filter-btn" data-i18n="partners_filter_asia">Asia & Global</button>
         </div>
       </div>
 
-      <div class="partners-grid">
+      <div class="partners-grid" id="mainPartnersGrid">
         <!-- 1. Allsfar -->
         <div class="partner-card" data-region="europe">
           <div class="partner-logo-box">
@@ -2415,8 +2415,8 @@
   </div>
 
   <!-- TPS Video Storage & Shared Dynamic Data Layer -->
-  <script src="video-storage.js?v=0.7.8"></script>
-  <script src="data.js?v=0.7.8"></script>
+  <script src="video-storage.js?v=0.8.0"></script>
+  <script src="data.js?v=0.8.0"></script>
 
   <script>
     const toolsData = [
@@ -2776,6 +2776,64 @@
             `;
           }).join('');
         }
+      }
+
+      // 5. Update Global Partners & Marquee Ticker
+      const partners = Array.isArray(data.partners) ? data.partners : [];
+      const tickerTrack = document.getElementById('mainPartnerTickerTrack');
+      if (tickerTrack) {
+        if (partners.length > 0) {
+          const tickerItems = partners.map(p => {
+            const pName = escapeHtml(p.name || 'Partner');
+            const pCountry = escapeHtml(p.country || '');
+            const pTitle = pCountry ? `${pName} (${pCountry})` : pName;
+            const pUrl = escapeHtml(p.website || '#');
+            const pLogo = escapeHtml(p.logo || '');
+            return `<a href="${pUrl}" target="_blank" rel="noopener noreferrer" class="ticker-partner-item" title="${pTitle}">${pLogo ? `<img src="${pLogo}" alt="${pName}">` : `<span style="color:#fff;font-weight:700;font-size:13px;">${pName}</span>`}</a>`;
+          }).join('');
+          tickerTrack.innerHTML = tickerItems + tickerItems;
+        } else {
+          tickerTrack.innerHTML = '';
+        }
+      }
+
+      const partnersGrid = document.getElementById('mainPartnersGrid');
+      if (partnersGrid) {
+        partnersGrid.innerHTML = partners.map(p => {
+          const pName = escapeHtml(p.name || 'Partner');
+          const pCountry = escapeHtml(p.country || '');
+          const pFlag = escapeHtml(p.flag || '');
+          const pRegion = escapeHtml(p.region || 'europe');
+          const pDesc = escapeHtml(p.desc || '');
+          const pUrl = escapeHtml(p.website || '#');
+          const pLogo = escapeHtml(p.logo || '');
+          return `
+            <div class="partner-card" data-region="${pRegion}">
+              <div class="partner-logo-box">
+                ${pLogo ? `<img src="${pLogo}" alt="${pName} Logo" loading="lazy">` : `<strong style="color:#fff;font-size:18px;">${pName}</strong>`}
+              </div>
+              <div class="partner-card-body">
+                <div class="partner-card-head">
+                  <h3 class="partner-name">${pName}</h3>
+                  ${(pFlag || pCountry) ? `<span class="partner-badge">${pFlag ? `<span class="badge-flag">${pFlag}</span> ` : ''}${pCountry}</span>` : ''}
+                </div>
+                <p class="partner-desc">${pDesc}</p>
+              </div>
+              <div class="partner-card-foot">
+                <a href="${pUrl}" target="_blank" rel="noopener noreferrer" class="partner-link-btn">
+                  <span data-i18n="partners_visit_btn">Visit Website</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const allPartnersBtn = document.getElementById('partnersFilterAllBtn');
+      if (allPartnersBtn) {
+        const curText = allPartnersBtn.textContent || 'All Partners (12)';
+        allPartnersBtn.textContent = curText.replace(/\(\d+\)/, `(${partners.length})`);
       }
     }
 

@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.8
+- **Versão:** v0.8.0
 - **Data de Início:** 2026-11-28
 
 ---
@@ -119,6 +119,11 @@
   - Adição da propriedade `wechat` em `DEFAULT_TPS_DATA.settings` (`data.js`).
   - Adição do campo `#setWechat` na secção **1. Identidade e Informações de Contato** em `admin.html` (`populateSettingsForm` e `handleSaveSettings`), com traduções EN / 中文 em `admin-i18n.js` e *cache-busting* `?v=0.7.8`.
   - Exibição dinâmica no rodapé do site (`#footerWechatWrap` / `#footerWechat`) em `index.html` sempre que existir um ID WeChat configurado.
+- `[2026-11-29]`: Aba de gestão de Parceiros Globais nas Definições do Site (v0.8.0):
+  - Adição do array `partners` (12 parceiros padrão) em `DEFAULT_TPS_DATA`, preenchimento retroativo em `getTpsData()` e funções `savePartner` / `deletePartner` em `data.js`.
+  - Criação dos sub-separadores **Geral & Segurança** e **Parceiros Globais** dentro de `#tab-settings` (`admin.html`), grelha `#adminPartnersGrid` e modal `#partnerModal` com upload de logótipo transparente (PNG/SVG) ou link, região, país, bandeira, descrição e website.
+  - Sincronização dinâmica do carrossel (`#mainPartnerTickerTrack`), grelha (`#mainPartnersGrid`) e contador de filtro (`#partnersFilterAllBtn`) em `index.html`.
+  - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js` e atualização de *cache-busting* para `?v=0.8.0`.
 
 ---
 

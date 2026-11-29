@@ -277,7 +277,129 @@ const DEFAULT_TPS_DATA = {
     subtitle: 'Select your machine platform, working area, modular heads, and automation options.',
     bedSizes: ['1600 × 2500 mm', '2500 × 1600 mm', '3000 × 2000 mm', '3200 × 2200 mm', 'Custom Size'],
     addons: ['Auto Conveyor Feeding', '9kW Vacuum Pump', 'Auto Tool Calibration', 'Safety Light Curtain', 'Automatic Tool Changer']
-  }
+  },
+  partners: [
+    {
+      id: "p-allsfar",
+      name: "Allsfar",
+      country: "UK",
+      flag: "🇬🇧",
+      region: "europe",
+      desc: "Architectural acoustic felt wall panels and bespoke interior design products crafted with precision cutting.",
+      website: "https://allsfar.com",
+      logo: "assets/partners/allsfar.svg"
+    },
+    {
+      id: "p-nipponcolor",
+      name: "Nippon Color",
+      country: "India",
+      flag: "🇮🇳",
+      region: "asia",
+      desc: "India's leading prepress and graphic machinery distributor, providing automated digital flatbed cutting solutions.",
+      website: "https://www.nipponcolor.com",
+      logo: "assets/partners/nipponcolor.png"
+    },
+    {
+      id: "p-hunterkorea",
+      name: "Hunter Korea",
+      country: "South Korea",
+      flag: "🇰🇷",
+      region: "asia",
+      desc: "Premier Korean leader in sign-making equipment, automatic channel letter benders, and digital cutting machinery.",
+      website: "https://www.hunterkorea.com",
+      logo: "assets/partners/hunterkorea_white.svg"
+    },
+    {
+      id: "p-saviemercan",
+      name: "Savie Mercan",
+      country: "Brazil",
+      flag: "🇧🇷",
+      region: "americas",
+      desc: "Brazilian industrial machinery provider specializing in cutting tables, CNC systems, and technical manufacturing equipment.",
+      website: "https://saviemercan.com.br",
+      logo: "assets/partners/saviemercan_white.png"
+    },
+    {
+      id: "p-supacolor",
+      name: "Supacolor",
+      country: "USA / Global",
+      flag: "🇺🇸",
+      region: "americas",
+      desc: "Global market leader in high-performance textile heat transfers, custom apparel decoration, and precision graphic finishing.",
+      website: "https://supacolor.com",
+      logo: "assets/partners/supacolor_white.png"
+    },
+    {
+      id: "p-aremedia",
+      name: "Aremedia",
+      country: "Italy",
+      flag: "🇮🇹",
+      region: "europe",
+      desc: "Italian distributor of digital printing media, wide-format printers, and industrial flatbed finishing equipment.",
+      website: "https://www.aremedia.it",
+      logo: "assets/partners/aremedia_white.png"
+    },
+    {
+      id: "p-tauler",
+      name: "Tauler",
+      country: "Spain",
+      flag: "🇪🇸",
+      region: "europe",
+      desc: "Renowned European manufacturer of high-precision laminating machines and automated post-press finishing systems.",
+      website: "https://www.tauler.net",
+      logo: "assets/partners/tauler.svg"
+    },
+    {
+      id: "p-frasch",
+      name: "Frasch",
+      country: "USA",
+      flag: "🇺🇸",
+      region: "americas",
+      desc: "Innovative American manufacturer of sustainable acoustic ceiling baffles, wall tiles, and engineered PET felt panels.",
+      website: "https://frasch.com",
+      logo: "assets/partners/frasch_white.png"
+    },
+    {
+      id: "p-bestmatic",
+      name: "Best-Matic",
+      country: "Belgium",
+      flag: "🇧🇪",
+      region: "europe",
+      desc: "Specialized provider of industrial packaging solutions, box folding, cutting equipment, and conversion automation in Benelux.",
+      website: "https://best-matic.be",
+      logo: "assets/partners/bestmatic.png"
+    },
+    {
+      id: "p-insertnord",
+      name: "Insertnord",
+      country: "Sweden",
+      flag: "🇸🇪",
+      region: "europe",
+      desc: "Swedish leader in post-press graphics machinery, folding equipment, envelope inserting, and custom packaging systems.",
+      website: "https://insertnord.com",
+      logo: "assets/partners/insertnord_white.png"
+    },
+    {
+      id: "p-grafitintas",
+      name: "Grafitintas",
+      country: "Colombia",
+      flag: "🇨🇴",
+      region: "americas",
+      desc: "Key Latin American supplier of graphic arts solutions, wide-format inks, digital cutting routers, and industrial consumables.",
+      website: "https://www.grafitintas.com",
+      logo: "assets/partners/grafitintas_opt.png"
+    },
+    {
+      id: "p-clamapor",
+      name: "Clamapor",
+      country: "Portugal",
+      flag: "🇵🇹",
+      region: "europe",
+      desc: "Reference Portuguese distributor of large-format digital printers, precision cutting plotters, and advertising materials.",
+      website: "https://www.clamapor.pt",
+      logo: "assets/partners/clamapor_white.png"
+    }
+  ]
 };
 
 // Initialize / Retrieve State
@@ -290,6 +412,9 @@ function getTpsData() {
     }
     const parsed = JSON.parse(raw);
     const data = Object.assign({}, DEFAULT_TPS_DATA, parsed);
+    if (!Array.isArray(data.partners)) {
+      data.partners = JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.partners));
+    }
     if (!data.videoSlots || !Array.isArray(data.videoSlots) || data.videoSlots.length === 0) {
       data.videoSlots = JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.videoSlots));
     } else {
@@ -692,6 +817,32 @@ function saveSettings(newSettings) {
   data.settings = Object.assign({}, data.settings, newSettings);
   saveTpsData(data);
   return data.settings;
+}
+
+// Partners Operations
+function savePartner(partner) {
+  const data = getTpsData();
+  if (!Array.isArray(data.partners)) data.partners = [];
+  if (partner.id) {
+    const idx = data.partners.findIndex(p => p.id === partner.id);
+    if (idx !== -1) {
+      data.partners[idx] = Object.assign({}, data.partners[idx], partner);
+    } else {
+      data.partners.push(partner);
+    }
+  } else {
+    partner.id = 'p-' + Date.now();
+    data.partners.push(partner);
+  }
+  saveTpsData(data);
+  return partner;
+}
+
+function deletePartner(id) {
+  const data = getTpsData();
+  if (!Array.isArray(data.partners)) return;
+  data.partners = data.partners.filter(p => p.id !== id);
+  saveTpsData(data);
 }
 
 // Auth Session & Multi-User Management

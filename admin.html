@@ -1429,7 +1429,13 @@
 
         <!-- TAB 6: SETTINGS -->
         <div class="tab-view" id="tab-settings">
-          <form onsubmit="handleSaveSettings(event)" style="display: flex; flex-direction: column; gap: 24px;">
+          <div class="filter-group" style="margin-bottom: 22px;">
+            <button type="button" class="chip-btn active" id="settingsSubBtnGeneral" onclick="switchSettingsSubTab('general')">⚙️ Geral &amp; Segurança</button>
+            <button type="button" class="chip-btn" id="settingsSubBtnPartners" onclick="switchSettingsSubTab('partners')">🤝 Parceiros Globais</button>
+          </div>
+
+          <div id="settingsSubTabGeneral">
+            <form onsubmit="handleSaveSettings(event)" style="display: flex; flex-direction: column; gap: 24px;">
             
             <!-- Site Identity -->
             <div class="dashboard-panel">
@@ -1574,7 +1580,26 @@
                 💾 Salvar Todas as Configurações
               </button>
             </div>
-          </form>
+            </form>
+          </div>
+
+          <div id="settingsSubTabPartners" style="display: none;">
+            <div class="controls-bar">
+              <div>
+                <h3 style="font-size: 16px; color: #fff; margin: 0 0 4px 0;">Parceiros Globais</h3>
+                <p style="color: var(--tps-text-muted); font-size: 13px; margin: 0;">
+                  Gerencie os distribuidores e parceiros globais exibidos no site.
+                </p>
+              </div>
+              <button type="button" class="btn-primary" onclick="openPartnerModal()">
+                + Novo Parceiro
+              </button>
+            </div>
+
+            <div class="items-grid" id="adminPartnersGrid">
+              <!-- Populated dynamically via renderAdminPartnersGrid() -->
+            </div>
+          </div>
         </div>
 
         <!-- TAB 7: BACKUP & DATA -->
@@ -2256,12 +2281,115 @@
     </div>
   </div>
 
+  <!-- MODAL: PARTNER ADD/EDIT -->
+  <div class="modal-backdrop" id="partnerModal">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 id="partnerModalTitle">Novo Parceiro</h3>
+        <button type="button" class="modal-close" onclick="closePartnerModal()">&times;</button>
+      </div>
+      <form onsubmit="handleSavePartner(event)">
+        <div class="modal-body">
+          <input type="hidden" id="partnerId" />
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>Nome do Parceiro *</label>
+              <input type="text" id="partnerName" required placeholder="Ex: Clamapor" />
+            </div>
+            <div class="form-group">
+              <label>Região *</label>
+              <select id="partnerRegion" required>
+                <option value="europe">Europa</option>
+                <option value="americas">Américas</option>
+                <option value="asia">Ásia &amp; Global</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label>País *</label>
+              <input type="text" id="partnerCountry" required placeholder="Ex: Portugal" />
+            </div>
+            <div class="form-group">
+              <label>Bandeira (Emoji)</label>
+              <input type="text" id="partnerFlag" placeholder="Ex: 🇵🇹" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Website / URL Oficial *</label>
+            <input type="url" id="partnerWebsite" required placeholder="Ex: https://www.clamapor.pt" />
+          </div>
+
+          <div class="form-group">
+            <label>Descrição do Parceiro *</label>
+            <textarea rows="3" id="partnerDesc" required placeholder="Descreva a atuação e especialidade do distribuidor ou parceiro..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span>Logótipo do Parceiro</span>
+              <span style="font-size: 11.5px; color: var(--tps-text-muted);">PNG, SVG, WebP</span>
+            </label>
+
+            <div id="partnerDropZone" class="photo-upload-zone" onclick="document.getElementById('partnerFileInput').click()">
+              <input type="file" id="partnerFileInput" accept="image/*" style="display: none;" onchange="handlePartnerLogoFileSelected(event)" />
+              <div class="photo-upload-placeholder">
+                <strong style="color: #fff; font-size: 13.5px;">Carregar Logótipo do Computador</strong>
+                <span style="color: var(--tps-text-muted); font-size: 12px; margin-top: 3px;">Clique para escolher a imagem do logótipo</span>
+              </div>
+            </div>
+
+            <div id="partnerLogoPreviewBox" style="margin-top: 10px; display: none; background: #0B0E14; border: 1px solid var(--tps-border); border-radius: 10px; padding: 12px; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="display: flex; align-items: center; gap: 12px; overflow: hidden;">
+                <div style="width: 96px; height: 48px; border-radius: 6px; background: #14171B; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1); padding: 6px;">
+                  <img id="partnerLogoPreviewImg" src="" alt="Prévia" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+                </div>
+                <div>
+                  <strong style="color: #10B981; font-size: 12.5px; display: flex; align-items: center; gap: 5px;">
+                    <span>✓</span> Foto Carregada
+                  </strong>
+                  <span style="color: var(--tps-text-muted); font-size: 11.5px; display: block; margin-top: 2px;">Pronta para o catálogo</span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="btn-secondary" onclick="document.getElementById('partnerFileInput').click()" style="padding: 6px 12px; font-size: 12px;">
+                  🔄 Trocar Foto
+                </button>
+                <button type="button" class="btn-action-icon danger" onclick="removePartnerLogo()" title="Remover Foto" style="padding: 6px 8px;">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            <div style="margin-top: 8px;">
+              <details style="font-size: 12px; color: var(--tps-text-muted);">
+                <summary style="cursor: pointer; user-select: none; color: #9CA3AF; padding: 4px 0;">
+                  Ou colar link direto da internet / caminho local
+                </summary>
+                <div style="margin-top: 6px;">
+                  <input type="text" id="partnerLogoUrl" placeholder="Ex: assets/partners/clamapor_white.png" oninput="updatePartnerLogoPreview(this.value)" style="width: 100%; background: #0B0F17; border: 1px solid #374151; color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 12.5px;" />
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closePartnerModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Parceiro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div id="toastContainer"></div>
 
   <!-- Include Video Storage Engine & Core Data Script -->
-  <script src="video-storage.js?v=0.7.8"></script>
-  <script src="data.js?v=0.7.8"></script>
+  <script src="video-storage.js?v=0.8.0"></script>
+  <script src="data.js?v=0.8.0"></script>
 
   <script>
     let currentCategoryFilter = 'all';
@@ -2408,6 +2536,7 @@
       renderLeadsTable(data.leads);
       populateSettingsForm(data.settings);
       renderAdminUsersTable();
+      renderAdminPartnersGrid(data.partners || []);
     }
 
     // Render Recent Leads on Dashboard
@@ -4497,6 +4626,234 @@ Website: https://tps-tech.com`
       renderAllViews();
     }
 
+    // Settings Sub-Tabs & Partners Operations
+    function switchSettingsSubTab(subTab) {
+      const genDiv = document.getElementById('settingsSubTabGeneral');
+      const partDiv = document.getElementById('settingsSubTabPartners');
+      const genBtn = document.getElementById('settingsSubBtnGeneral');
+      const partBtn = document.getElementById('settingsSubBtnPartners');
+      const isPartners = subTab === 'partners';
+      if (genDiv) genDiv.style.display = isPartners ? 'none' : 'block';
+      if (partDiv) partDiv.style.display = isPartners ? 'block' : 'none';
+      if (genBtn) genBtn.classList.toggle('active', !isPartners);
+      if (partBtn) partBtn.classList.toggle('active', isPartners);
+    }
+
+    function renderAdminPartnersGrid(partners) {
+      const container = document.getElementById('adminPartnersGrid');
+      if (!container) return;
+      const list = Array.isArray(partners) ? partners : [];
+      if (list.length === 0) {
+        container.innerHTML = '<div style="color: #9CA3AF; grid-column: 1 / -1; padding: 32px; text-align: center;">Nenhum parceiro registado ainda.</div>';
+        return;
+      }
+
+      const regionLabels = {
+        europe: 'Europa',
+        americas: 'Américas',
+        asia: 'Ásia & Global'
+      };
+
+      container.innerHTML = list.map(p => {
+        const regLabel = regionLabels[p.region] || p.region || 'Europa';
+        const logoHtml = p.logo ? `
+          <div style="height: 82px; background: #0B0E14; border-bottom: 1px solid var(--tps-border); display: flex; align-items: center; justify-content: center; padding: 14px 20px;">
+            <img src="${escapeHtml(p.logo)}" alt="${escapeHtml(p.name)}" style="max-height: 46px; max-width: 100%; object-fit: contain;" onerror="this.style.display='none'" />
+          </div>
+        ` : '';
+        return `
+          <div class="item-card">
+            ${logoHtml}
+            <div class="item-card-header" style="cursor: pointer;" onclick="editPartner('${escapeHtml(p.id)}')" title="Clique para editar">
+              <div>
+                <h3>${escapeHtml(p.name)}</h3>
+                <small style="color: #9CA3AF; font-size: 11.5px;">${escapeHtml(p.flag || '')} ${escapeHtml(p.country || '')}</small>
+              </div>
+              <span class="tag">${escapeHtml(regLabel)}</span>
+            </div>
+            <div class="item-card-body" style="cursor: pointer;" onclick="editPartner('${escapeHtml(p.id)}')" title="Clique para editar">
+              <p>${escapeHtml(p.desc || '')}</p>
+              ${p.website ? `<small style="color: #60A5FA; font-size: 11.5px; word-break: break-all;">${escapeHtml(p.website)}</small>` : ''}
+            </div>
+            <div class="item-card-footer">
+              <span style="font-size: 11.5px; color: #10B981;">Ativo</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn-action-icon" onclick="editPartner('${escapeHtml(p.id)}')" title="Editar">
+                  <svg width="15" height="15" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/></svg>
+                </button>
+                <button type="button" class="btn-action-icon danger" onclick="handleDeletePartner('${escapeHtml(p.id)}')" title="Excluir">
+                  <svg width="15" height="15" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePartnerLogoPreview(url) {
+      const box = document.getElementById('partnerLogoPreviewBox');
+      const dropZone = document.getElementById('partnerDropZone');
+      const img = document.getElementById('partnerLogoPreviewImg');
+      if (!box || !img) return;
+      const cleanUrl = (url || '').trim();
+      if (cleanUrl) {
+        img.src = cleanUrl;
+        box.style.display = 'flex';
+        if (dropZone) dropZone.style.display = 'none';
+        img.onerror = () => {
+          box.style.display = 'none';
+          if (dropZone) dropZone.style.display = 'block';
+        };
+        img.onload = () => {
+          box.style.display = 'flex';
+          if (dropZone) dropZone.style.display = 'none';
+        };
+      } else {
+        box.style.display = 'none';
+        if (dropZone) dropZone.style.display = 'block';
+        img.src = '';
+      }
+    }
+
+    function processPartnerLogoFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          return reject(new Error('Formato de arquivo inválido.'));
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          if (file.type === 'image/svg+xml') {
+            return resolve(e.target.result);
+          }
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            const maxW = 600, maxH = 300;
+            if (w > maxW || h > maxH) {
+              const ratio = Math.min(maxW / w, maxH / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/png'));
+          };
+          img.onerror = () => reject(new Error('Erro ao carregar imagem.'));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error('Erro ao ler arquivo.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePartnerLogoFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await processPartnerLogoFile(file);
+        document.getElementById('partnerLogoUrl').value = dataUrl;
+        updatePartnerLogoPreview(dataUrl);
+        showToast("Logótipo carregado com sucesso!", "success");
+      } catch (err) {
+        showToast("Erro ao processar imagem.", "error");
+      }
+    }
+
+    function removePartnerLogo() {
+      document.getElementById('partnerLogoUrl').value = '';
+      const fileInput = document.getElementById('partnerFileInput');
+      if (fileInput) fileInput.value = '';
+      updatePartnerLogoPreview('');
+    }
+
+    function openPartnerModal() {
+      document.getElementById('partnerId').value = '';
+      document.getElementById('partnerName').value = '';
+      document.getElementById('partnerRegion').value = 'europe';
+      document.getElementById('partnerCountry').value = '';
+      document.getElementById('partnerFlag').value = '';
+      document.getElementById('partnerWebsite').value = '';
+      document.getElementById('partnerDesc').value = '';
+      document.getElementById('partnerLogoUrl').value = '';
+      const fileInput = document.getElementById('partnerFileInput');
+      if (fileInput) fileInput.value = '';
+      updatePartnerLogoPreview('');
+      document.getElementById('partnerModalTitle').textContent = 'Novo Parceiro';
+      const modal = document.getElementById('partnerModal');
+      if (modal) {
+        modal.classList.add('open');
+        const body = modal.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
+    function editPartner(id) {
+      const p = (getTpsData().partners || []).find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('partnerId').value = p.id;
+      document.getElementById('partnerName').value = p.name || '';
+      document.getElementById('partnerRegion').value = p.region || 'europe';
+      document.getElementById('partnerCountry').value = p.country || '';
+      document.getElementById('partnerFlag').value = p.flag || '';
+      document.getElementById('partnerWebsite').value = p.website || '';
+      document.getElementById('partnerDesc').value = p.desc || '';
+      document.getElementById('partnerLogoUrl').value = p.logo || '';
+      const fileInput = document.getElementById('partnerFileInput');
+      if (fileInput) fileInput.value = '';
+      updatePartnerLogoPreview(p.logo || '');
+      document.getElementById('partnerModalTitle').textContent = 'Editar Parceiro';
+      const modal = document.getElementById('partnerModal');
+      if (modal) {
+        modal.classList.add('open');
+        const body = modal.querySelector('.modal-body');
+        if (body) body.scrollTop = 0;
+      }
+    }
+
+    function closePartnerModal() {
+      const modal = document.getElementById('partnerModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function handleSavePartner(e) {
+      e.preventDefault();
+      const id = document.getElementById('partnerId').value;
+      const name = document.getElementById('partnerName').value.trim();
+      const region = document.getElementById('partnerRegion').value;
+      const country = document.getElementById('partnerCountry').value.trim();
+      const flag = document.getElementById('partnerFlag').value.trim();
+      const website = document.getElementById('partnerWebsite').value.trim();
+      const desc = document.getElementById('partnerDesc').value.trim();
+      const logo = (document.getElementById('partnerLogoUrl')?.value || '').trim();
+
+      savePartner({
+        id: id || undefined,
+        name,
+        region,
+        country,
+        flag,
+        website,
+        desc,
+        logo
+      });
+      closePartnerModal();
+      showToast(`Parceiro ${name} salvo com sucesso!`, "success");
+      renderAllViews();
+    }
+
+    function handleDeletePartner(id) {
+      if (confirm("Deseja realmente remover este parceiro?")) {
+        deletePartner(id);
+        showToast("Parceiro excluído.", "success");
+        renderAllViews();
+      }
+    }
+
     // Factory Reset
     function handleResetFactoryData() {
       if (confirm("ATENÇÃO: Isso restaurará todos os dados de catálogo e configurações para os valores de fábrica. Deseja continuar?")) {
@@ -4684,6 +5041,6 @@ Website: https://tps-tech.com`
         .replace(/'/g, '&#039;');
     }
   </script>
-  <script src="admin-i18n.js?v=0.7.8"></script>
+  <script src="admin-i18n.js?v=0.8.0"></script>
 </body>
 </html>
