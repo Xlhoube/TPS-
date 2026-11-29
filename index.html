@@ -277,47 +277,11 @@
       align-items: center;
     }
 
-    /* Live Machine Stage Card */
-    .machine-stage-card {
-      background: linear-gradient(145deg, rgba(27, 30, 34, 0.95), rgba(18, 20, 23, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 24px;
-      padding: 24px;
-      position: relative;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px);
-    }
-    .stage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-    .stage-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #D1D5DB;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .status-tag {
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34D399;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    /* Cinematic Video Viewport */
+    /* Minimalist Hero Media Showcase */
     .video-viewport {
       aspect-ratio: 16 / 9;
       border-radius: 16px;
-      background: #111418;
+      background-color: #111418;
       background-image: url('assets/thumbnails/GMqbIyp5d2I.jpg');
       background-size: cover;
       background-position: center;
@@ -327,104 +291,42 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
-      transition: border-color 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
     .video-viewport:hover {
-      border-color: rgba(225, 25, 56, 0.5);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
     }
 
     .play-giant-btn {
       position: relative;
       z-index: 10;
-      width: 70px;
-      height: 70px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #E11938, #9A0C20);
+      background: rgba(15, 18, 24, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 30px var(--tps-red-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
-      transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      transition: all 0.25s ease;
     }
     .video-viewport:hover .play-giant-btn {
-      transform: scale(1.1);
-      box-shadow: 0 0 45px rgba(225, 25, 56, 0.85);
+      background: var(--tps-red);
+      border-color: var(--tps-red);
+      transform: scale(1.06);
+      box-shadow: 0 10px 28px rgba(225, 25, 56, 0.45);
     }
     .play-giant-btn svg {
-      width: 26px;
-      height: 26px;
+      width: 20px;
+      height: 20px;
       fill: #ffffff;
       margin-left: 3px;
-    }
-
-    .viewport-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 16px 20px;
-      background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      z-index: 10;
-    }
-    .video-info strong {
-      display: block;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .video-info span {
-      font-size: 11px;
-      color: #FFA5B4;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-    }
-    .video-badge-4k {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
-    /* Telemetry */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .telemetry-cell {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--tps-border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .telemetry-cell small {
-      display: block;
-      color: var(--tps-text-muted);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .telemetry-cell strong {
-      display: block;
-      color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-    .telemetry-cell strong span {
-      color: var(--tps-red);
-      font-size: 12px;
-      margin-left: 2px;
     }
 
     /* Ribbon */
@@ -1702,41 +1604,9 @@
 
       <!-- Right Column -->
       <div>
-        <div class="machine-stage-card">
-          <div class="stage-header">
-            <span class="stage-title">Featured Equipment</span>
-            <span class="status-tag" style="background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: #D1D5DB;">HD Demo</span>
-          </div>
-
-          <!-- Interactive Viewport -->
-          <div class="video-viewport" id="heroVideoViewport" onclick="playHeroVideoInline(this)">
-            <div class="play-giant-btn">
-              <svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
-            </div>
-
-            <div class="viewport-overlay">
-              <div class="video-info">
-                <span>Digital Flatbed Cutting</span>
-                <strong id="heroViewportTitle">TPS-2516 Flatbed Finishing System</strong>
-              </div>
-              <div class="video-badge-4k">Watch Demo</div>
-            </div>
-          </div>
-
-          <!-- Real-time specs bar -->
-          <div class="telemetry-grid">
-            <div class="telemetry-cell">
-              <small data-i18n="stat_speed">Max Speed</small>
-              <strong>1500 <span>mm/s</span></strong>
-            </div>
-            <div class="telemetry-cell">
-              <small data-i18n="stat_precision">Precision</small>
-              <strong>±0.05 <span>mm</span></strong>
-            </div>
-            <div class="telemetry-cell">
-              <small>Vacuum Zones</small>
-              <strong>7.5 <span>kW</span></strong>
-            </div>
+        <div class="video-viewport" id="heroVideoViewport" onclick="playHeroVideoInline(this)" title="Play Demonstration Video">
+          <div class="play-giant-btn">
+            <svg viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
           </div>
         </div>
       </div>
