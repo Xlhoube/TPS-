@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.6
+- **Versão:** v0.7.7
 - **Data de Início:** 2026-11-28
 
 ---
@@ -112,6 +112,9 @@
   - Adição de `cfgState.lockedModel` em `openConfiguratorModal(preselectedModel)` e filtragem de `#cfgMachineList` em `renderConfiguratorOptions()` para exibir apenas o modelo selecionado quando o configurador é aberto a partir do botão **Configure** de um cartão de máquina específico, mantendo a lista completa apenas quando aberto a partir do botão genérico no Hero.
 - `[2026-11-29]`: Apresentação minimalista de vídeo/foto no Hero (`index.html`, v0.7.6):
   - Remoção da moldura dupla (`.machine-stage-card`), cabeçalho (`.stage-header`, `Featured Equipment`, `HD Demo`), sobreposição de texto (`.viewport-overlay`, `Watch Demo`) e caixas de especificações (`.telemetry-grid`), deixando a fotografia da máquina nítida com um único botão de reprodução translúcido discreto em `#heroVideoViewport`.
+- `[2026-11-29]`: Proteção contra fecho acidental de janelas/modais de preenchimento (v0.7.7):
+  - Restrição do fecho por clique fora (*backdrop*) ou tecla `Escape` em `admin.html` apenas a modais de leitura (`READONLY_MODALS`: `#adminVideoPreviewModal` e `#leadDetailModal`), impedindo a perda de dados em `#machineModal`, `#toolModal`, `#leadModal`, `#adminUserModal`, `#adminChangePassModal`, `#categoriesModal` e `#configuratorSettingsModal`.
+  - Remoção do fecho por clique exterior/Escape em `#configuratorModal` (`index.html`), mantendo o fecho explícito apenas pelos botões `Cancel` e `✕`.
 
 ---
 

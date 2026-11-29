@@ -2271,17 +2271,30 @@
         document.getElementById('adminApp').style.display = 'none';
       }
 
-      // Close modals on outside backdrop click or Escape key
+      // Allow outside click / Escape ONLY on read-only preview modals (never on forms with unsaved input)
+      const READONLY_MODALS = new Set(['adminVideoPreviewModal', 'leadDetailModal']);
       document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
         backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) {
-            backdrop.classList.remove('open');
+          if (e.target === backdrop && READONLY_MODALS.has(backdrop.id)) {
+            if (backdrop.id === 'adminVideoPreviewModal' && typeof closeAdminVideoPreview === 'function') {
+              closeAdminVideoPreview();
+            } else {
+              backdrop.classList.remove('open');
+            }
           }
         });
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+          document.querySelectorAll('.modal-backdrop.open').forEach(b => {
+            if (READONLY_MODALS.has(b.id)) {
+              if (b.id === 'adminVideoPreviewModal' && typeof closeAdminVideoPreview === 'function') {
+                closeAdminVideoPreview();
+              } else {
+                b.classList.remove('open');
+              }
+            }
+          });
         }
       });
 

@@ -2352,7 +2352,7 @@
   </div>
 
   <!-- EQUIPMENT CONFIGURATOR MODAL -->
-  <div id="configuratorModal" class="modal-overlay" onclick="closeConfiguratorModal(event)">
+  <div id="configuratorModal" class="modal-overlay">
     <div class="cfg-modal-box" onclick="event.stopPropagation()">
       <div class="cfg-header">
         <div>
@@ -2883,7 +2883,6 @@
     window.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         closeVideoModalDirect();
-        closeConfiguratorModal();
       }
     });
 
