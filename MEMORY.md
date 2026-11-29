@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.3
+- **Versão:** v0.7.4
 - **Data de Início:** 2026-11-28
 
 ---
@@ -105,6 +105,9 @@
   - Adição de *cache-busting* (`?v=0.7.3`) nas inclusões de `video-storage.js`, `data.js` e `admin-i18n.js` em `admin.html` e `index.html`, garantindo carregamento imediato das traduções EN / 中文 mais recentes no browser.
   - Adição de modo de edição inline (`✏️ Editar` / `✓ Concluir`) para cada uma das 3 categorias dentro de `#machConfigOptionsPanel` (`bedSizes`, `tools`, `addons`), permitindo adicionar, renomear (`renameMachCfgOption`) e remover (`deleteMachCfgOption`) opções com sincronização automática em todas as máquinas e no catálogo de cabeçotes.
   - Adição das novas entradas bilíngues (`Concluir`, placeholders e mensagens) em `admin-i18n.js`.
+- `[2026-11-29]`: Campos dinâmicos de Especificações Técnicas nas máquinas (`admin.html`, v0.7.4):
+  - Substituição dos 4 campos fixos (`#machSpec1..4`) pelo construtor dinâmico `#machSpecsContainer` com botão `+ Adicionar Campo` (`addMachineSpecRow`), permitindo adicionar, editar o nome/valor e remover especificações livremente (`renderMachineSpecRows`, `collectMachineSpecs`).
+  - Adição das traduções bilíngues (`Adicionar Campo`, `Nome do Campo (ex: Voltagem)`, `Valor (ex: 380V / 50Hz)`) em `admin-i18n.js` e atualização do *cache-busting* para `?v=0.7.4`.
 
 ---
 
