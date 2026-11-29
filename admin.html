@@ -1785,11 +1785,35 @@
             </div>
           </div>
 
-          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--tps-border); border-radius: 10px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;">
-            <input type="checkbox" id="machConfigurable" checked style="width: 16px; height: 16px; margin-top: 2px; accent-color: var(--tps-red); cursor: pointer;" />
-            <div>
-              <label for="machConfigurable" style="font-size: 13px; font-weight: 600; color: #fff; cursor: pointer; display: block;">Permitir configuração personalizada (Configurador de Modelos)</label>
-              <span class="form-hint" style="display: block; margin-top: 2px;">Se ativo, este equipamento terá o botão "Configurar" e aparecerá no Configurador de Modelos do site.</span>
+          <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--tps-border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; align-items: flex-start; gap: 10px;">
+              <input type="checkbox" id="machConfigurable" checked onchange="toggleMachConfigOptionsPanel()" style="width: 16px; height: 16px; margin-top: 2px; accent-color: var(--tps-red); cursor: pointer;" />
+              <div>
+                <label for="machConfigurable" style="font-size: 13px; font-weight: 600; color: #fff; cursor: pointer; display: block;">Permitir configuração personalizada (Configurador de Modelos)</label>
+                <span class="form-hint" style="display: block; margin-top: 2px;">Se ativo, este equipamento terá o botão "Configurar" e aparecerá no Configurador de Modelos do site.</span>
+              </div>
+            </div>
+
+            <div id="machConfigOptionsPanel" style="border-top: 1px solid var(--tps-border); padding-top: 12px; display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <strong style="font-size: 12.5px; color: #fff; display: block;">Configurações Possíveis para este Modelo</strong>
+                <span class="form-hint" style="display: block; margin-top: 2px;">Marque quais opções o cliente poderá escolher para esta máquina.</span>
+              </div>
+
+              <div>
+                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Tamanhos de Mesa Permitidos</label>
+                <div id="machAllowedBedSizesList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+              </div>
+
+              <div>
+                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Cabeçotes Modulares Compatíveis</label>
+                <div id="machAllowedToolsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+              </div>
+
+              <div>
+                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Automação e Acessórios Compatíveis</label>
+                <div id="machAllowedAddonsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -3535,6 +3559,62 @@ Website: https://tps-tech.com`
       });
     }
 
+    // Per-Machine Configurable Options Helpers
+    function toggleMachConfigOptionsPanel() {
+      const cb = document.getElementById('machConfigurable');
+      const panel = document.getElementById('machConfigOptionsPanel');
+      if (cb && panel) {
+        panel.style.display = cb.checked ? 'flex' : 'none';
+      }
+    }
+
+    function renderMachConfigOptions(machineObj) {
+      const data = getTpsData();
+      const cfg = data.configurator || DEFAULT_TPS_DATA.configurator || {};
+      const globalBeds = Array.isArray(cfg.bedSizes) ? cfg.bedSizes : [];
+      const globalAddons = Array.isArray(cfg.addons) ? cfg.addons : [];
+      const allTools = Array.isArray(data.tools) ? data.tools : [];
+
+      const renderCheckChips = (containerId, allItems, selectedItems, cls) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const merged = [...allItems];
+        if (Array.isArray(selectedItems)) {
+          selectedItems.forEach(item => {
+            if (item && !merged.includes(item)) merged.push(item);
+          });
+        }
+        if (merged.length === 0) {
+          el.innerHTML = '<span style="font-size: 11.5px; color: var(--tps-text-muted);">-</span>';
+          return;
+        }
+        const checkAll = !Array.isArray(selectedItems);
+        el.innerHTML = merged.map(val => {
+          const isChecked = checkAll ? true : selectedItems.includes(val);
+          return `
+            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #E5E7EB; font-size: 12px; cursor: pointer; user-select: none;">
+              <input type="checkbox" class="${cls}" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} style="accent-color: var(--tps-red); cursor: pointer;" />
+              <span>${escapeHtml(val)}</span>
+            </label>
+          `;
+        }).join('');
+      };
+
+      const toolNames = allTools.map(t => t.title || t.badge || 'Cutting Head');
+      renderCheckChips('machAllowedBedSizesList', globalBeds, machineObj ? machineObj.allowedBedSizes : undefined, 'mach-cfg-bed');
+      renderCheckChips('machAllowedToolsList', toolNames, machineObj ? machineObj.allowedTools : undefined, 'mach-cfg-tool');
+      renderCheckChips('machAllowedAddonsList', globalAddons, machineObj ? machineObj.allowedAddons : undefined, 'mach-cfg-addon');
+    }
+
+    function collectMachConfigOptions() {
+      const getChecked = (cls) => Array.from(document.querySelectorAll(`.${cls}:checked`)).map(el => el.value);
+      return {
+        allowedBedSizes: getChecked('mach-cfg-bed'),
+        allowedTools: getChecked('mach-cfg-tool'),
+        allowedAddons: getChecked('mach-cfg-addon')
+      };
+    }
+
     // Modal Operations: Machine
     function openMachineModal() {
       cancelNewCategory();
@@ -3563,6 +3643,8 @@ Website: https://tps-tech.com`
       document.getElementById('machSpec4').value = 'High-Res CCD Camera';
       const machCfgCb = document.getElementById('machConfigurable');
       if (machCfgCb) machCfgCb.checked = true;
+      renderMachConfigOptions(null);
+      toggleMachConfigOptionsPanel();
 
       document.getElementById('machineModalTitle').textContent = 'Cadastrar Novo Equipamento';
       const machModal = document.getElementById('machineModal');
@@ -3621,6 +3703,8 @@ Website: https://tps-tech.com`
       document.getElementById('machSpec4').value = specs[3]?.value || '';
       const machCfgEditCb = document.getElementById('machConfigurable');
       if (machCfgEditCb) machCfgEditCb.checked = (m.configurable !== false);
+      renderMachConfigOptions(m);
+      toggleMachConfigOptionsPanel();
 
       document.getElementById('machineModalTitle').textContent = `Editar ${m.model}`;
       const machEditModal = document.getElementById('machineModal');
@@ -3647,6 +3731,7 @@ Website: https://tps-tech.com`
       const imageUrl = document.getElementById('machImageUrl').value.trim();
       const machCfgSaveCb = document.getElementById('machConfigurable');
       const configurable = machCfgSaveCb ? machCfgSaveCb.checked : true;
+      const cfgOptions = collectMachConfigOptions();
 
       const specs = [
         { label: "Cutting Speed", value: document.getElementById('machSpec1').value.trim() || 'High Speed' },
@@ -3669,6 +3754,9 @@ Website: https://tps-tech.com`
         videoUrl,
         imageUrl,
         configurable,
+        allowedBedSizes: cfgOptions.allowedBedSizes,
+        allowedTools: cfgOptions.allowedTools,
+        allowedAddons: cfgOptions.allowedAddons,
         active: true
       });
 

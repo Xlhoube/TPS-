@@ -3078,19 +3078,54 @@
       return (typeof toolsData !== 'undefined' && Array.isArray(toolsData)) ? toolsData : [];
     }
 
+    function getSelectedMachineConfigOptions() {
+      const machines = getConfiguratorMachines();
+      const allTools = getConfiguratorTools();
+      const settings = getConfiguratorSettings();
+      const activeMach = machines.find(m => (m.model || m.name || '') === cfgState.model) || machines[0] || null;
+
+      const bedSizes = (activeMach && Array.isArray(activeMach.allowedBedSizes))
+        ? activeMach.allowedBedSizes
+        : settings.bedSizes;
+
+      const tools = (activeMach && Array.isArray(activeMach.allowedTools))
+        ? allTools.filter(t => activeMach.allowedTools.includes(t.title || t.badge || 'Cutting Head'))
+        : allTools;
+
+      const addons = (activeMach && Array.isArray(activeMach.allowedAddons))
+        ? activeMach.allowedAddons
+        : settings.addons;
+
+      return { bedSizes, tools, addons };
+    }
+
+    function syncCfgStateToActiveMachine() {
+      const opts = getSelectedMachineConfigOptions();
+      if (opts.bedSizes.length > 0) {
+        if (!opts.bedSizes.includes(cfgState.bedSize)) {
+          cfgState.bedSize = opts.bedSizes[0];
+        }
+      } else {
+        cfgState.bedSize = 'Standard';
+      }
+
+      const validToolTitles = opts.tools.map(t => t.title || t.badge || 'Cutting Head');
+      cfgState.tools = cfgState.tools.filter(t => validToolTitles.includes(t));
+      if (cfgState.tools.length === 0 && validToolTitles.length > 0) {
+        cfgState.tools = [validToolTitles[0]];
+      }
+
+      cfgState.addons = cfgState.addons.filter(a => opts.addons.includes(a));
+    }
+
     function openConfiguratorModal(preselectedModel) {
       const machines = getConfiguratorMachines();
-      const tools = getConfiguratorTools();
       const settings = getConfiguratorSettings();
 
       const titleEl = document.getElementById('cfgModalTitle');
       const subEl = document.getElementById('cfgModalSubtitle');
       if (titleEl) titleEl.textContent = settings.title;
       if (subEl) subEl.textContent = settings.subtitle;
-
-      if (settings.bedSizes.length > 0 && !settings.bedSizes.includes(cfgState.bedSize)) {
-        cfgState.bedSize = settings.bedSizes[0];
-      }
 
       if (preselectedModel) {
         const match = machines.find(m => {
@@ -3102,10 +3137,7 @@
         cfgState.model = machines[0].model || machines[0].name || 'TPS-2516 Flatbed Digital Cutter';
       }
 
-      if (cfgState.tools.length === 0 && tools.length > 0) {
-        cfgState.tools = [tools[0].title];
-      }
-
+      syncCfgStateToActiveMachine();
       renderConfiguratorOptions();
       updateCfgSummary();
 
@@ -3125,8 +3157,7 @@
 
     function renderConfiguratorOptions() {
       const machines = getConfiguratorMachines();
-      const tools = getConfiguratorTools();
-      const settings = getConfiguratorSettings();
+      const opts = getSelectedMachineConfigOptions();
 
       const machineList = document.getElementById('cfgMachineList');
       if (machineList) {
@@ -3135,7 +3166,7 @@
           const desc = m.sub || m.title || 'Industrial Cutting System';
           const isSelected = cfgState.model === name;
           return `
-            <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" onclick="selectCfgMachine('${escapeHtml(name)}')">
+            <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" data-val="${escapeHtml(name)}" onclick="selectCfgMachine(this.dataset.val)">
               <strong>${escapeHtml(name)}</strong>
               <small>${escapeHtml(desc)}</small>
             </button>
@@ -3145,38 +3176,45 @@
 
       const bedList = document.getElementById('cfgBedSizeList');
       if (bedList) {
-        bedList.innerHTML = settings.bedSizes.map(size => {
-          const isSelected = cfgState.bedSize === size;
-          return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="selectCfgBedSize('${escapeHtml(size)}')">${escapeHtml(size)}</button>`;
-        }).join('');
+        bedList.innerHTML = opts.bedSizes.length > 0
+          ? opts.bedSizes.map(size => {
+              const isSelected = cfgState.bedSize === size;
+              return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" data-val="${escapeHtml(size)}" onclick="selectCfgBedSize(this.dataset.val)">${escapeHtml(size)}</button>`;
+            }).join('')
+          : '<span style="font-size: 12.5px; color: var(--tps-text-muted);">Standard factory working dimensions</span>';
       }
 
       const toolsList = document.getElementById('cfgToolsList');
       if (toolsList) {
-        toolsList.innerHTML = tools.map(t => {
-          const title = t.title || t.badge || 'Cutting Head';
-          const tag = t.tag || t.badge || 'Modular Tool';
-          const isSelected = cfgState.tools.includes(title);
-          return `
-            <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" onclick="toggleCfgTool('${escapeHtml(title)}')">
-              <strong>${escapeHtml(title)}</strong>
-              <small>${escapeHtml(tag)}</small>
-            </button>
-          `;
-        }).join('');
+        toolsList.innerHTML = opts.tools.length > 0
+          ? opts.tools.map(t => {
+              const title = t.title || t.badge || 'Cutting Head';
+              const tag = t.tag || t.badge || 'Modular Tool';
+              const isSelected = cfgState.tools.includes(title);
+              return `
+                <button type="button" class="cfg-option-card ${isSelected ? 'selected' : ''}" data-val="${escapeHtml(title)}" onclick="toggleCfgTool(this.dataset.val)">
+                  <strong>${escapeHtml(title)}</strong>
+                  <small>${escapeHtml(tag)}</small>
+                </button>
+              `;
+            }).join('')
+          : '<span style="font-size: 12.5px; color: var(--tps-text-muted);">Standard integrated tooling</span>';
       }
 
       const addonsList = document.getElementById('cfgAddonsList');
       if (addonsList) {
-        addonsList.innerHTML = settings.addons.map(addon => {
-          const isSelected = cfgState.addons.includes(addon);
-          return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" onclick="toggleCfgAddon('${escapeHtml(addon)}')">${escapeHtml(addon)}</button>`;
-        }).join('');
+        addonsList.innerHTML = opts.addons.length > 0
+          ? opts.addons.map(addon => {
+              const isSelected = cfgState.addons.includes(addon);
+              return `<button type="button" class="cfg-chip ${isSelected ? 'selected' : ''}" data-val="${escapeHtml(addon)}" onclick="toggleCfgAddon(this.dataset.val)">${escapeHtml(addon)}</button>`;
+            }).join('')
+          : '<span style="font-size: 12.5px; color: var(--tps-text-muted);">Standard factory package</span>';
       }
     }
 
     function selectCfgMachine(model) {
       cfgState.model = model;
+      syncCfgStateToActiveMachine();
       renderConfiguratorOptions();
       updateCfgSummary();
     }
