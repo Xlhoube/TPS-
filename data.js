@@ -17,6 +17,7 @@ const DEFAULT_TPS_DATA = {
     email: "info@tps-tech.com",
     phone: "+86 571 8888 9999",
     whatsapp: "+86 138 0000 0000",
+    wechat: "",
     address: "Hangzhou Industrial High-Tech Zone, Zhejiang Province, China",
     heroBadge: "Next-Gen Industrial Cutting Automation",
     heroTitle1: "The Ultimate",

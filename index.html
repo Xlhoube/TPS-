@@ -2312,6 +2312,7 @@
         <div style="display: flex; gap: 28px; font-size: 13px; margin-top: 10px; flex-wrap: wrap;">
           <span><strong>Email:</strong> <span id="footerEmail">info@tps-tech.com</span></span>
           <span><strong>Tel / WhatsApp:</strong> <span id="footerPhone">+86 13906740412</span></span>
+          <span id="footerWechatWrap" style="display: none;"><strong>WeChat:</strong> <span id="footerWechat"></span></span>
           <span><strong>Location:</strong> <span id="footerLocation">Shaoxing, Zhejiang, China</span></span>
         </div>
       </div>
@@ -2414,8 +2415,8 @@
   </div>
 
   <!-- TPS Video Storage & Shared Dynamic Data Layer -->
-  <script src="video-storage.js?v=0.7.4"></script>
-  <script src="data.js?v=0.7.4"></script>
+  <script src="video-storage.js?v=0.7.8"></script>
+  <script src="data.js?v=0.7.8"></script>
 
   <script>
     const toolsData = [
@@ -2607,6 +2608,16 @@
         if (footerEmail && s.email) footerEmail.textContent = s.email;
         const footerPhone = document.getElementById('footerPhone');
         if (footerPhone && s.phone) footerPhone.textContent = s.phone;
+        const footerWechatWrap = document.getElementById('footerWechatWrap');
+        const footerWechat = document.getElementById('footerWechat');
+        if (footerWechatWrap && footerWechat) {
+          if (s.wechat && s.wechat.trim()) {
+            footerWechat.textContent = s.wechat.trim();
+            footerWechatWrap.style.display = 'inline';
+          } else {
+            footerWechatWrap.style.display = 'none';
+          }
+        }
         const footerLocation = document.getElementById('footerLocation');
         if (footerLocation && s.location) footerLocation.textContent = s.location;
         const topBarMsg = document.getElementById('topBarMsg');

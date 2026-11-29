@@ -220,6 +220,8 @@
     'E-mail Comercial Oficial': ['Official Sales Email', '官方销售邮箱'],
     'Telefone / Hotline de Fábrica': ['Factory Phone / Hotline', '工厂电话 / 热线'],
     'WhatsApp Internacional': ['International WhatsApp', '国际 WhatsApp'],
+    'WeChat ID / Contacto WeChat': ['WeChat ID', '微信号 (WeChat ID)'],
+    'Ex: tps_technology ou +86 13906740412': ['e.g. tps_technology or +86 13906740412', '例如：tps_technology 或 +86 13906740412'],
     'Endereço Físico da Fábrica / Matriz': ['Factory / Headquarters Address', '工厂 / 总部地址'],
     'Barra de Anúncio e Banner Hero': ['Announcement Bar & Hero Banner', '公告栏与首屏横幅'],
     'Mensagem da Faixa Superior (Top Announcement Bar)': ['Top Announcement Bar Message', '顶部公告栏内容'],
