@@ -1801,17 +1801,26 @@
               </div>
 
               <div>
-                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Tamanhos de Mesa Permitidos</label>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                  <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; margin: 0;">Tamanhos de Mesa Permitidos</label>
+                  <button type="button" id="btnEditMachCfg_bedSizes" onclick="toggleMachCfgEditMode('bedSizes')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--tps-border); color: #D1D5DB; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; cursor: pointer;">✏️ Editar</button>
+                </div>
                 <div id="machAllowedBedSizesList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
               </div>
 
               <div>
-                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Cabeçotes Modulares Compatíveis</label>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                  <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; margin: 0;">Cabeçotes Modulares Compatíveis</label>
+                  <button type="button" id="btnEditMachCfg_tools" onclick="toggleMachCfgEditMode('tools')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--tps-border); color: #D1D5DB; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; cursor: pointer;">✏️ Editar</button>
+                </div>
                 <div id="machAllowedToolsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
               </div>
 
               <div>
-                <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; display: block; margin-bottom: 6px;">Automação e Acessórios Compatíveis</label>
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
+                  <label style="font-size: 11.5px; font-weight: 700; color: #D1D5DB; margin: 0;">Automação e Acessórios Compatíveis</label>
+                  <button type="button" id="btnEditMachCfg_addons" onclick="toggleMachCfgEditMode('addons')" style="background: rgba(255,255,255,0.05); border: 1px solid var(--tps-border); color: #D1D5DB; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; cursor: pointer;">✏️ Editar</button>
+                </div>
                 <div id="machAllowedAddonsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
               </div>
             </div>
@@ -2257,8 +2266,8 @@
   <div id="toastContainer"></div>
 
   <!-- Include Video Storage Engine & Core Data Script -->
-  <script src="video-storage.js"></script>
-  <script src="data.js"></script>
+  <script src="video-storage.js?v=0.7.3"></script>
+  <script src="data.js?v=0.7.3"></script>
 
   <script>
     let currentCategoryFilter = 'all';
@@ -3560,12 +3569,42 @@ Website: https://tps-tech.com`
     }
 
     // Per-Machine Configurable Options Helpers
+    let machCfgEditMode = { bedSizes: false, tools: false, addons: false };
+    let machCfgCheckedDraft = { bedSizes: null, tools: null, addons: null };
+
+    function resetMachCfgEditorState() {
+      machCfgEditMode = { bedSizes: false, tools: false, addons: false };
+      machCfgCheckedDraft = { bedSizes: null, tools: null, addons: null };
+    }
+
     function toggleMachConfigOptionsPanel() {
       const cb = document.getElementById('machConfigurable');
       const panel = document.getElementById('machConfigOptionsPanel');
       if (cb && panel) {
         panel.style.display = cb.checked ? 'flex' : 'none';
       }
+    }
+
+    function getMachCfgClassByType(type) {
+      if (type === 'bedSizes') return 'mach-cfg-bed';
+      if (type === 'tools') return 'mach-cfg-tool';
+      return 'mach-cfg-addon';
+    }
+
+    function captureMachCfgDraftFromDOM(type) {
+      const cls = getMachCfgClassByType(type);
+      const inputs = Array.from(document.querySelectorAll(`.${cls}`));
+      if (inputs.length > 0) {
+        machCfgCheckedDraft[type] = inputs.filter(el => el.checked).map(el => el.value);
+      }
+    }
+
+    function toggleMachCfgEditMode(type) {
+      captureMachCfgDraftFromDOM(type);
+      machCfgEditMode[type] = !machCfgEditMode[type];
+      const machId = document.getElementById('machId')?.value;
+      const machineObj = machId ? getTpsData().machines.find(x => x.id === machId) : null;
+      renderMachConfigOptions(machineObj);
     }
 
     function renderMachConfigOptions(machineObj) {
@@ -3575,35 +3614,239 @@ Website: https://tps-tech.com`
       const globalAddons = Array.isArray(cfg.addons) ? cfg.addons : [];
       const allTools = Array.isArray(data.tools) ? data.tools : [];
 
-      const renderCheckChips = (containerId, allItems, selectedItems, cls) => {
+      const renderGroup = (type, containerId, allItems, savedItems) => {
         const el = document.getElementById(containerId);
         if (!el) return;
+
+        const btn = document.getElementById(`btnEditMachCfg_${type}`);
+        if (btn) {
+          btn.textContent = machCfgEditMode[type] ? '✓ Concluir' : '✏️ Editar';
+          btn.style.borderColor = machCfgEditMode[type] ? 'var(--tps-red)' : 'var(--tps-border)';
+          btn.style.color = machCfgEditMode[type] ? '#fff' : '#D1D5DB';
+          btn.style.background = machCfgEditMode[type] ? 'rgba(225, 25, 56, 0.2)' : 'rgba(255,255,255,0.05)';
+        }
+
+        const cls = getMachCfgClassByType(type);
+        const activeSelected = Array.isArray(machCfgCheckedDraft[type]) ? machCfgCheckedDraft[type] : savedItems;
         const merged = [...allItems];
-        if (Array.isArray(selectedItems)) {
-          selectedItems.forEach(item => {
+        if (Array.isArray(activeSelected)) {
+          activeSelected.forEach(item => {
             if (item && !merged.includes(item)) merged.push(item);
           });
         }
-        if (merged.length === 0) {
-          el.innerHTML = '<span style="font-size: 11.5px; color: var(--tps-text-muted);">-</span>';
-          return;
-        }
-        const checkAll = !Array.isArray(selectedItems);
-        el.innerHTML = merged.map(val => {
-          const isChecked = checkAll ? true : selectedItems.includes(val);
-          return `
-            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #E5E7EB; font-size: 12px; cursor: pointer; user-select: none;">
-              <input type="checkbox" class="${cls}" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} style="accent-color: var(--tps-red); cursor: pointer;" />
-              <span>${escapeHtml(val)}</span>
-            </label>
+        const checkAll = !Array.isArray(activeSelected);
+
+        if (!machCfgEditMode[type]) {
+          el.style.flexDirection = 'row';
+          el.style.flexWrap = 'wrap';
+          if (merged.length === 0) {
+            el.innerHTML = '<span style="font-size: 11.5px; color: var(--tps-text-muted);">-</span>';
+            return;
+          }
+          el.innerHTML = merged.map(val => {
+            const isChecked = checkAll ? true : activeSelected.includes(val);
+            return `
+              <label style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 7px; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #E5E7EB; font-size: 12px; cursor: pointer; user-select: none;">
+                <input type="checkbox" class="${cls}" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} style="accent-color: var(--tps-red); cursor: pointer;" />
+                <span>${escapeHtml(val)}</span>
+              </label>
+            `;
+          }).join('');
+        } else {
+          el.style.flexDirection = 'column';
+          el.style.flexWrap = 'nowrap';
+          const ph = type === 'bedSizes'
+            ? 'Novo tamanho de mesa (ex: 3500 × 2500 mm)'
+            : (type === 'tools'
+              ? 'Novo cabeçote modular (ex: Kiss-Cut Tool)'
+              : 'Novo acessório / automação (ex: Dual Beam)');
+
+          const rowsHtml = merged.map((val, idx) => {
+            const isChecked = checkAll ? true : activeSelected.includes(val);
+            const inGlobal = allItems.includes(val);
+            return `
+              <div style="display: flex; align-items: center; gap: 6px; width: 100%; background: rgba(0,0,0,0.22); border: 1px solid var(--tps-border); border-radius: 8px; padding: 6px 8px;">
+                <input type="checkbox" class="${cls}" value="${escapeHtml(val)}" ${isChecked ? 'checked' : ''} style="accent-color: var(--tps-red); cursor: pointer; flex-shrink: 0;" />
+                <input type="text" id="machCfgEditInput_${type}_${idx}" value="${escapeHtml(val)}" style="flex: 1; min-width: 0; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; outline: none;" />
+                ${inGlobal ? `
+                  <button type="button" onclick="renameMachCfgOption('${type}', ${idx})" style="background: rgba(255,255,255,0.08); border: 1px solid var(--tps-border); color: #fff; font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 6px; cursor: pointer; flex-shrink: 0;">Guardar</button>
+                  <button type="button" onclick="deleteMachCfgOption('${type}', ${idx})" title="Excluir" style="background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #FCA5A5; font-size: 11px; padding: 5px 8px; border-radius: 6px; cursor: pointer; flex-shrink: 0;">🗑️</button>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          el.innerHTML = `
+            <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">${rowsHtml}</div>
+            <div style="display: flex; gap: 6px; width: 100%; margin-top: 4px;">
+              <input type="text" id="machCfgAddInput_${type}" placeholder="${ph}" style="flex: 1; min-width: 0; background: var(--tps-surface-elevated); border: 1px solid var(--tps-border); color: #fff; font-size: 12px; padding: 7px 10px; border-radius: 6px; outline: none;" />
+              <button type="button" class="btn-primary" onclick="addMachCfgOption('${type}')" style="font-size: 11.5px; padding: 6px 12px; white-space: nowrap;">+ Adicionar</button>
+            </div>
           `;
-        }).join('');
+        }
       };
 
       const toolNames = allTools.map(t => t.title || t.badge || 'Cutting Head');
-      renderCheckChips('machAllowedBedSizesList', globalBeds, machineObj ? machineObj.allowedBedSizes : undefined, 'mach-cfg-bed');
-      renderCheckChips('machAllowedToolsList', toolNames, machineObj ? machineObj.allowedTools : undefined, 'mach-cfg-tool');
-      renderCheckChips('machAllowedAddonsList', globalAddons, machineObj ? machineObj.allowedAddons : undefined, 'mach-cfg-addon');
+      renderGroup('bedSizes', 'machAllowedBedSizesList', globalBeds, machineObj ? machineObj.allowedBedSizes : undefined);
+      renderGroup('tools', 'machAllowedToolsList', toolNames, machineObj ? machineObj.allowedTools : undefined);
+      renderGroup('addons', 'machAllowedAddonsList', globalAddons, machineObj ? machineObj.allowedAddons : undefined);
+    }
+
+    function addMachCfgOption(type) {
+      captureMachCfgDraftFromDOM(type);
+      const input = document.getElementById(`machCfgAddInput_${type}`);
+      const val = (input?.value || '').trim();
+      if (!val) return;
+
+      const data = getTpsData();
+      if (type === 'bedSizes' || type === 'addons') {
+        const cfg = data.configurator || JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.configurator));
+        const list = Array.isArray(cfg[type]) ? [...cfg[type]] : [];
+        if (!list.includes(val)) {
+          list.push(val);
+          cfg[type] = list;
+          saveConfiguratorSettings(cfg);
+        }
+      } else if (type === 'tools') {
+        const exists = (data.tools || []).some(t => (t.title || '').toLowerCase() === val.toLowerCase());
+        if (!exists) {
+          const shortBadge = val.replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase() || 'TOOL';
+          saveTool({
+            badge: shortBadge,
+            tag: 'Modular Head #' + ((data.tools ? data.tools.length : 0) + 1).toString().padStart(2, '0'),
+            title: val,
+            subtitle: 'Modular Cutting Head',
+            desc: `${val} modular cutting tool.`,
+            materials: [],
+            spec1: '-',
+            spec2: '-',
+            spec3: '-',
+            spec4: '-',
+            active: true
+          });
+          if (typeof renderToolsCards === 'function') {
+            renderToolsCards(getTpsData().tools);
+          }
+        }
+      }
+
+      if (!Array.isArray(machCfgCheckedDraft[type])) {
+        machCfgCheckedDraft[type] = [];
+      }
+      if (!machCfgCheckedDraft[type].includes(val)) {
+        machCfgCheckedDraft[type].push(val);
+      }
+
+      const machId = document.getElementById('machId')?.value;
+      const machineObj = machId ? getTpsData().machines.find(x => x.id === machId) : null;
+      renderMachConfigOptions(machineObj);
+      showToast("Opção adicionada com sucesso!", "success");
+    }
+
+    function renameMachCfgOption(type, idx) {
+      captureMachCfgDraftFromDOM(type);
+      const input = document.getElementById(`machCfgEditInput_${type}_${idx}`);
+      const newVal = (input?.value || '').trim();
+      if (!newVal) return;
+
+      const data = getTpsData();
+      let oldVal = '';
+
+      if (type === 'bedSizes' || type === 'addons') {
+        const cfg = data.configurator || JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.configurator));
+        const list = Array.isArray(cfg[type]) ? [...cfg[type]] : [];
+        if (idx < 0 || idx >= list.length) return;
+        oldVal = list[idx];
+        if (oldVal === newVal) return;
+        list[idx] = newVal;
+        cfg[type] = list;
+        saveConfiguratorSettings(cfg);
+
+        const fieldKey = type === 'bedSizes' ? 'allowedBedSizes' : 'allowedAddons';
+        (data.machines || []).forEach(m => {
+          if (Array.isArray(m[fieldKey]) && m[fieldKey].includes(oldVal)) {
+            m[fieldKey] = m[fieldKey].map(v => v === oldVal ? newVal : v);
+            saveMachine(m);
+          }
+        });
+      } else if (type === 'tools') {
+        const tools = data.tools || [];
+        if (idx < 0 || idx >= tools.length) return;
+        const toolObj = tools[idx];
+        oldVal = toolObj.title || toolObj.badge || 'Cutting Head';
+        if (oldVal === newVal) return;
+        toolObj.title = newVal;
+        saveTool(toolObj);
+
+        (data.machines || []).forEach(m => {
+          if (Array.isArray(m.allowedTools) && m.allowedTools.includes(oldVal)) {
+            m.allowedTools = m.allowedTools.map(v => v === oldVal ? newVal : v);
+            saveMachine(m);
+          }
+        });
+        if (typeof renderToolsCards === 'function') {
+          renderToolsCards(getTpsData().tools);
+        }
+      }
+
+      if (Array.isArray(machCfgCheckedDraft[type])) {
+        machCfgCheckedDraft[type] = machCfgCheckedDraft[type].map(v => v === oldVal ? newVal : v);
+      }
+
+      const machId = document.getElementById('machId')?.value;
+      const machineObj = machId ? getTpsData().machines.find(x => x.id === machId) : null;
+      renderMachConfigOptions(machineObj);
+      showToast("Opção atualizada com sucesso!", "success");
+    }
+
+    function deleteMachCfgOption(type, idx) {
+      if (!confirm("Tem certeza que deseja remover esta opção?")) return;
+      captureMachCfgDraftFromDOM(type);
+      const data = getTpsData();
+      let oldVal = '';
+
+      if (type === 'bedSizes' || type === 'addons') {
+        const cfg = data.configurator || JSON.parse(JSON.stringify(DEFAULT_TPS_DATA.configurator));
+        const list = Array.isArray(cfg[type]) ? [...cfg[type]] : [];
+        if (idx < 0 || idx >= list.length) return;
+        oldVal = list[idx];
+        list.splice(idx, 1);
+        cfg[type] = list;
+        saveConfiguratorSettings(cfg);
+
+        const fieldKey = type === 'bedSizes' ? 'allowedBedSizes' : 'allowedAddons';
+        (data.machines || []).forEach(m => {
+          if (Array.isArray(m[fieldKey]) && m[fieldKey].includes(oldVal)) {
+            m[fieldKey] = m[fieldKey].filter(v => v !== oldVal);
+            saveMachine(m);
+          }
+        });
+      } else if (type === 'tools') {
+        const tools = data.tools || [];
+        if (idx < 0 || idx >= tools.length) return;
+        const toolObj = tools[idx];
+        oldVal = toolObj.title || toolObj.badge || 'Cutting Head';
+        deleteTool(toolObj.id);
+
+        (data.machines || []).forEach(m => {
+          if (Array.isArray(m.allowedTools) && m.allowedTools.includes(oldVal)) {
+            m.allowedTools = m.allowedTools.filter(v => v !== oldVal);
+            saveMachine(m);
+          }
+        });
+        if (typeof renderToolsCards === 'function') {
+          renderToolsCards(getTpsData().tools);
+        }
+      }
+
+      if (Array.isArray(machCfgCheckedDraft[type])) {
+        machCfgCheckedDraft[type] = machCfgCheckedDraft[type].filter(v => v !== oldVal);
+      }
+
+      const machId = document.getElementById('machId')?.value;
+      const machineObj = machId ? getTpsData().machines.find(x => x.id === machId) : null;
+      renderMachConfigOptions(machineObj);
+      showToast("Opção removida com sucesso!", "success");
     }
 
     function collectMachConfigOptions() {
@@ -3617,6 +3860,7 @@ Website: https://tps-tech.com`
 
     // Modal Operations: Machine
     function openMachineModal() {
+      resetMachCfgEditorState();
       cancelNewCategory();
       renderCategorySelectorsAndFilters();
       document.getElementById('machId').value = '';
@@ -3654,6 +3898,7 @@ Website: https://tps-tech.com`
     }
 
     function editMachine(id) {
+      resetMachCfgEditorState();
       cancelNewCategory();
       renderCategorySelectorsAndFilters();
       const m = getTpsData().machines.find(x => x.id === id);
@@ -4398,6 +4643,6 @@ Website: https://tps-tech.com`
         .replace(/'/g, '&#039;');
     }
   </script>
-  <script src="admin-i18n.js"></script>
+  <script src="admin-i18n.js?v=0.7.3"></script>
 </body>
 </html>

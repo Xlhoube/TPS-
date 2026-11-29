@@ -5,7 +5,7 @@
 - **Objetivo:** Website institucional e catálogo de produtos de corte digital e fresagem CNC da Hangzhou TPS Technology Co., Ltd., com painel administrativo interativo para gestão de catálogo, cabeçotes modulares, vídeos e CRM de leads.
 - **Ambiente:** Servidor estático local (porta 8080) / Web
 - **Público / Idiomas:** Cliente internacional e chinês (Interface administrativa com alternador EN / 中文).
-- **Versão:** v0.7.2
+- **Versão:** v0.7.3
 - **Data de Início:** 2026-11-28
 
 ---
@@ -101,6 +101,10 @@
   - Adição do painel `#machConfigOptionsPanel` no modal `#machineModal` (`admin.html`) com seleção individual de **Tamanhos de Mesa Permitidos**, **Cabeçotes Modulares Compatíveis** e **Automação e Acessórios Compatíveis**, gravados como `allowedBedSizes`, `allowedTools` e `allowedAddons`.
   - Aplicação automática das restrições por modelo em `index.html` (`getSelectedMachineConfigOptions()` e `syncCfgStateToActiveMachine()`), exibindo ao cliente apenas as opções válidas para a máquina selecionada.
   - Adição das traduções bilíngues (EN / 中文) em `admin-i18n.js`.
+- `[2026-11-29]`: Correção de cache de idioma e edição inline das 3 categorias de configuração (v0.7.3):
+  - Adição de *cache-busting* (`?v=0.7.3`) nas inclusões de `video-storage.js`, `data.js` e `admin-i18n.js` em `admin.html` e `index.html`, garantindo carregamento imediato das traduções EN / 中文 mais recentes no browser.
+  - Adição de modo de edição inline (`✏️ Editar` / `✓ Concluir`) para cada uma das 3 categorias dentro de `#machConfigOptionsPanel` (`bedSizes`, `tools`, `addons`), permitindo adicionar, renomear (`renameMachCfgOption`) e remover (`deleteMachCfgOption`) opções com sincronização automática em todas as máquinas e no catálogo de cabeçotes.
+  - Adição das novas entradas bilíngues (`Concluir`, placeholders e mensagens) em `admin-i18n.js`.
 
 ---
 
